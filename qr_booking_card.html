@@ -136,14 +136,17 @@
     </div>
 
     <!-- Download Options (Hidden on print) -->
-    <div class="no-print mt-6 max-w-md w-full flex flex-col sm:flex-row items-center justify-center gap-3 text-xs">
-        <a id="dl-branded" href="images/qr_home_davidhair_branded.png" download="davidhair_qr_home_branded.png" class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-semibold flex items-center justify-center gap-2 transition-all">
+    <div class="no-print mt-6 max-w-lg w-full flex flex-wrap items-center justify-center gap-2.5 text-xs">
+        <a id="dl-poster" href="images/qr_booking_poster.png" download="davidhair_booking_qr_poster.png" class="px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold shadow flex items-center justify-center gap-2 transition-all">
+            <i class="fa-solid fa-image"></i> Standee Poster PNG
+        </a>
+        <a id="dl-branded" href="images/qr_booking_davidhair_branded.png" download="davidhair_booking_branded.png" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-semibold flex items-center justify-center gap-2 transition-all">
             <i class="fa-solid fa-download text-teal-400"></i> Branded PNG
         </a>
-        <a id="dl-clean" href="images/qr_home_davidhair.png" download="davidhair_qr_home.png" class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-semibold flex items-center justify-center gap-2 transition-all">
+        <a id="dl-clean" href="images/qr_booking_davidhair.png" download="davidhair_booking_clean.png" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-semibold flex items-center justify-center gap-2 transition-all">
             <i class="fa-solid fa-qrcode text-teal-400"></i> Clean PNG
         </a>
-        <a id="dl-svg" href="images/qr_home_davidhair.svg" download="davidhair_qr_home.svg" class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-semibold flex items-center justify-center gap-2 transition-all">
+        <a id="dl-svg" href="images/qr_booking_davidhair.svg" download="davidhair_booking.svg" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-semibold flex items-center justify-center gap-2 transition-all">
             <i class="fa-solid fa-vector-square text-teal-400"></i> Vector SVG
         </a>
     </div>
@@ -159,6 +162,7 @@
                 dlBranded: 'images/qr_home_davidhair_branded.png',
                 dlClean: 'images/qr_home_davidhair.png',
                 dlSvg: 'images/qr_home_davidhair.svg',
+                showPoster: false,
                 prefix: 'davidhair_home'
             },
             booking: {
@@ -170,12 +174,13 @@
                 dlBranded: 'images/qr_booking_davidhair_branded.png',
                 dlClean: 'images/qr_booking_davidhair.png',
                 dlSvg: 'images/qr_booking_davidhair.svg',
+                showPoster: true,
                 prefix: 'davidhair_booking'
             }
         };
 
         function switchMode(mode) {
-            const data = qrConfig[mode] || qrConfig.home;
+            const data = qrConfig[mode] || qrConfig.booking;
             const btnHome = document.getElementById('tab-home-btn');
             const btnBooking = document.getElementById('tab-booking-btn');
 
@@ -194,6 +199,9 @@
             document.getElementById('card-target-link').href = data.url;
             document.getElementById('card-target-url').innerText = data.urlText;
 
+            const dlPoster = document.getElementById('dl-poster');
+            if (dlPoster) dlPoster.style.display = data.showPoster ? 'inline-flex' : 'none';
+
             const dlBranded = document.getElementById('dl-branded');
             dlBranded.href = data.dlBranded;
             dlBranded.download = data.prefix + '_branded.png';
@@ -207,8 +215,10 @@
             dlSvg.download = data.prefix + '.svg';
         }
 
-        // Auto switch if hash is #booking
-        if (window.location.hash === '#booking' || window.location.search.includes('book')) {
+        // Default to Direct Booking QR unless #home or ?home is specified
+        if (window.location.hash === '#home' || window.location.search.includes('home')) {
+            switchMode('home');
+        } else {
             switchMode('booking');
         }
     </script>
