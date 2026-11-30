@@ -344,6 +344,15 @@
                             </button>
                         </div>
                     </template>
+                    <template x-if="activeTab === 'cost_calc'">
+                        <div class="flex items-center gap-1.5">
+                            <a href="code_artifact.html" target="_blank" class="teal-gradient hover:opacity-95 text-white font-bold text-[11px] sm:text-xs uppercase tracking-wider px-2.5 sm:px-3.5 py-2 sm:py-2.5 rounded-lg shadow-md transition-all flex items-center gap-1.5 whitespace-nowrap" title="새 창으로 원가 계산기 열기">
+                                <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                                <span class="sm:hidden">새창</span>
+                                <span class="hidden sm:inline">새 창으로 열기</span>
+                            </a>
+                        </div>
+                    </template>
 
                     <button @click="logout()" class="bg-rose-950/80 hover:bg-rose-900 text-rose-300 border border-rose-800 text-xs font-bold px-2.5 sm:px-3 py-2 sm:py-2.5 rounded-lg transition-colors flex items-center gap-1.5" title="Sign Out">
                         <i class="fa-solid fa-power-off"></i>
@@ -447,6 +456,11 @@
                     <template x-if="heroVideos.length > 0">
                         <span class="px-1.5 py-0 text-[9px] font-black rounded-full bg-rose-500/30 text-rose-200 border border-rose-400/40" x-text="heroVideos.length"></span>
                     </template>
+                </button>
+                <button @click="activeTab = 'cost_calc'" 
+                        :class="activeTab === 'cost_calc' ? 'bg-amber-600 text-white font-bold shadow-sm' : 'bg-brand-cardBg text-slate-300 hover:text-white border border-brand-border'" 
+                        class="px-2.5 py-1.5 rounded-lg text-[11px] uppercase tracking-wide transition-all flex items-center gap-1.5 relative whitespace-nowrap cursor-pointer">
+                    <i class="fa-solid fa-coins text-amber-400 text-[11px]"></i> 원가 계산
                 </button>
             </div>
 
@@ -4138,6 +4152,50 @@
                 </div>
             </div>
 
+            <!-- TAB 12: 원가 계산기 (Cost Calculator - code_artifact.html) -->
+            <div x-show="activeTab === 'cost_calc'" x-cloak class="space-y-4">
+                <!-- Top Info & Action Bar -->
+                <div class="bg-brand-cardBg border border-brand-border rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-lg">
+                    <div class="space-y-1">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-500/40">
+                                Total Cost Calculator
+                            </span>
+                            <span class="text-xs text-brand-textMuted font-mono">code_artifact.html</span>
+                        </div>
+                        <h2 class="font-heading text-lg sm:text-xl font-extrabold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-coins text-amber-400"></i>
+                            가발 캡 제작비 · 낫팅 공임 · 원모 자재비 총원가 계산기
+                        </h2>
+                        <p class="text-xs text-brand-textMuted">
+                            캡 기본 제작비, 낫팅 공임(수제/기계), 원모 등급 및 길이별 자재비 원가를 실시간으로 산출하고 마진율을 시뮬레이션합니다.
+                        </p>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <a href="code_artifact.html" target="_blank"
+                           class="px-4 py-2.5 rounded-xl bg-brand-inner hover:bg-slate-800 border border-brand-border text-amber-300 hover:text-amber-200 text-xs font-bold flex items-center gap-2 transition shadow cursor-pointer"
+                           title="새 창으로 원가 계산기 열기">
+                            <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                            <span>새 창으로 열기</span>
+                        </a>
+                        <button type="button" @click="$refs.costCalcIframe.src = 'code_artifact.html?t=' + Date.now()"
+                                class="px-3.5 py-2.5 rounded-xl bg-brand-inner hover:bg-slate-800 border border-brand-border text-slate-300 hover:text-white text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer"
+                                title="계산기 새로고침">
+                            <i class="fa-solid fa-rotate"></i>
+                            <span>새로고침</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Iframe Container -->
+                <div class="bg-brand-cardBg border border-brand-border rounded-2xl overflow-hidden shadow-2xl">
+                    <iframe x-ref="costCalcIframe"
+                            src="code_artifact.html"
+                            class="w-full min-h-[950px] lg:min-h-[1200px] border-0 rounded-2xl bg-slate-100"
+                            title="가발 원가 계산기 (code_artifact.html)"></iframe>
+                </div>
+            </div>
+
         </main>
 
         <!-- STICKY BOTTOM APP BAR (Mobile 5-Tab Dock + Desktop Compact All-11-Tab Dock) -->
@@ -4172,15 +4230,15 @@
                     <span>Pricing</span>
                 </button>
                 <button type="button" @click="mobileMoreMenuOpen = !mobileMoreMenuOpen"
-                        :class="mobileMoreMenuOpen || ['ai_styles','members','sections','gallery','analytics','cap_guide','hero_videos'].includes(activeTab) ? 'text-cyan-300' : 'text-slate-400'"
+                        :class="mobileMoreMenuOpen || ['ai_styles','members','sections','gallery','analytics','cap_guide','hero_videos','cost_calc'].includes(activeTab) ? 'text-cyan-300' : 'text-slate-400'"
                         class="flex flex-col items-center justify-center gap-0.5 active:scale-95 transition-transform">
                     <i class="fa-solid text-sm" :class="mobileMoreMenuOpen ? 'fa-xmark' : 'fa-grip'"></i>
                     <span>All Tabs</span>
                 </button>
             </div>
 
-            <!-- Desktop / Tablet Dock (md+): Compact 11-Tab Bottom Navigation Bar -->
-            <div class="hidden md:grid grid-cols-11 max-w-7xl mx-auto h-12 py-1 px-2 gap-1 text-[10px] font-bold">
+            <!-- Desktop / Tablet Dock (md+): Compact 12-Tab Bottom Navigation Bar -->
+            <div class="hidden md:grid grid-cols-12 max-w-7xl mx-auto h-12 py-1 px-2 gap-1 text-[10px] font-bold">
                 <button type="button" @click="activeTab = 'stock'; window.scrollTo({top:0, behavior:'smooth'})"
                         :class="activeTab === 'stock' ? 'bg-brand-teal/20 text-brand-tealLight border border-brand-teal/40' : 'text-slate-400 hover:text-white hover:bg-white/5 border border-transparent'"
                         class="rounded-lg flex flex-col items-center justify-center gap-0.5 transition-all cursor-pointer">
@@ -4253,6 +4311,12 @@
                     <i class="fa-solid fa-film text-xs text-rose-400"></i>
                     <span>Hero Video</span>
                 </button>
+                <button type="button" @click="activeTab = 'cost_calc'; window.scrollTo({top:0, behavior:'smooth'})"
+                        :class="activeTab === 'cost_calc' ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40' : 'text-slate-400 hover:text-white hover:bg-white/5 border border-transparent'"
+                        class="rounded-lg flex flex-col items-center justify-center gap-0.5 transition-all cursor-pointer">
+                    <i class="fa-solid fa-coins text-xs text-amber-400"></i>
+                    <span>원가계산</span>
+                </button>
             </div>
         </nav>
 
@@ -4261,7 +4325,7 @@
              class="md:hidden fixed inset-0 z-30 bg-black/70 backdrop-blur-sm flex items-end pb-16">
             <div @click.stop class="w-full bg-brand-cardBg border-t-2 border-brand-teal/60 rounded-t-3xl p-4 space-y-3 shadow-2xl">
                 <div class="flex items-center justify-between pb-2 border-b border-brand-border/70">
-                    <span class="font-heading font-bold text-sm text-white">All Admin Menus (11)</span>
+                    <span class="font-heading font-bold text-sm text-white">All Admin Menus (12)</span>
                     <button type="button" @click="mobileMoreMenuOpen = false" class="text-slate-400 hover:text-white px-2 py-1"><i class="fa-solid fa-xmark"></i></button>
                 </div>
                 <div class="grid grid-cols-3 gap-2 text-xs font-bold">
@@ -4319,6 +4383,11 @@
                             :class="activeTab === 'sections' ? 'bg-brand-teal text-white' : 'bg-brand-inner text-slate-200 border border-brand-border'"
                             class="p-3 rounded-xl flex flex-col items-center gap-1.5">
                         <i class="fa-solid fa-layer-group text-sky-400 text-base"></i><span>Sections</span>
+                    </button>
+                    <button type="button" @click="activeTab = 'cost_calc'; mobileMoreMenuOpen = false; window.scrollTo({top:0, behavior:'smooth'})"
+                            :class="activeTab === 'cost_calc' ? 'bg-amber-600 text-white' : 'bg-brand-inner text-slate-200 border border-brand-border'"
+                            class="p-3 rounded-xl flex flex-col items-center gap-1.5">
+                        <i class="fa-solid fa-coins text-amber-400 text-base"></i><span>원가 계산</span>
                     </button>
                 </div>
             </div>

@@ -1,0 +1,1521 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>가발 캡 제작비 · 낫팅 공임 · 원모 자재비 총원가 계산기</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Noto Sans KR -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans KR', sans-serif;
+    }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      opacity: 1;
+    }
+    /* 커스텀 레인지 슬라이더 스타일 */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 8px;
+      border-radius: 999px;
+      background: #e2e8f0;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      margin-top: -6px;
+      background-color: #2563eb;
+      height: 20px;
+      width: 20px;
+      border-radius: 999px;
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.45);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 antialiased min-h-screen py-6 px-4 sm:px-6 lg:px-8">
+
+  <!-- 메인 컨테이너 -->
+  <div class="max-w-7xl mx-auto space-y-6">
+
+    <!-- 1. 상단 헤더 바 -->
+    <header class="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div>
+        <div class="flex flex-wrap items-center gap-2 mb-1.5">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 text-xs font-bold">
+            <span class="w-1.5 h-1.5 rounded-full bg-blue-600 animate-pulse"></span>
+            캡 제작비 · 낫팅 공임 · 원모 자재비 3대 원가 연동
+          </span>
+          <span class="text-xs text-slate-400 font-medium">8×10 캡 10,000 · 낫팅 45,000 · 80% 6in 50g 기준</span>
+        </div>
+        <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
+          가발 캡 제작비 · 낫팅 공임 · 원모 자재비 총원가 계산기
+        </h1>
+        <p class="text-xs sm:text-sm text-slate-500 mt-1">
+          캡 크기, 베이스 소재 단가, 밀도(%), 모발 길이에 따라 <strong>캡 제작비 + 낫팅 공임 + 원모 자재비</strong>를 실시간 합산합니다.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2.5 self-start md:self-center shrink-0">
+        <button id="btnResetAll" type="button"
+          class="px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-semibold transition cursor-pointer">
+          기본값 초기화
+        </button>
+        <button id="btnOpenDevModal" type="button"
+          class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold shadow-xs transition cursor-pointer">
+          <svg class="w-4 h-4 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path>
+          </svg>
+          연동 JS 코드 복사
+        </button>
+      </div>
+    </header>
+
+    <!-- 2. 메인 2단 그리드 -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- [좌측 컬럼 5칸] 입력 컨트롤 패널 -->
+      <section class="lg:col-span-5 bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-xs space-y-5">
+        <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
+          <div>
+            <h2 class="text-sm font-extrabold text-slate-900">캡 규격 및 제작 조건 입력</h2>
+            <p class="text-[11px] text-slate-500 mt-0.5">프리셋 선택 또는 수치를 직접 입력하세요</p>
+          </div>
+          <span id="capAreaTag" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold tabular-nums shrink-0">
+            면적지수 80
+          </span>
+        </div>
+
+        <!-- 규격 빠른 프리셋 -->
+        <div class="grid grid-cols-4 gap-2">
+          <button type="button" data-w="6" data-l="8"
+            class="preset-btn py-1.5 px-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-700 transition cursor-pointer">
+            6×8 in
+          </button>
+          <button type="button" data-w="8" data-l="10"
+            class="preset-btn py-1.5 px-2 rounded-xl border border-blue-500 bg-blue-50 text-xs font-bold text-blue-700 transition cursor-pointer">
+            8×10 in
+          </button>
+          <button type="button" data-w="9" data-l="11"
+            class="preset-btn py-1.5 px-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-700 transition cursor-pointer">
+            9×11 in
+          </button>
+          <button type="button" data-w="10" data-l="12"
+            class="preset-btn py-1.5 px-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-700 transition cursor-pointer">
+            10×12 in
+          </button>
+        </div>
+
+        <!-- 가로 / 세로 길이 입력 -->
+        <div class="grid grid-cols-2 gap-3 pt-1">
+          <div>
+            <label for="capWidth" class="block text-xs font-bold text-slate-700 mb-1.5">
+              가로 (양 귀~정수리)
+            </label>
+            <div class="relative">
+              <input type="number" id="capWidth" value="8" min="1" max="30" step="0.5"
+                class="w-full px-3 py-2.5 bg-slate-50 focus:bg-white border border-slate-300 rounded-xl text-base font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 transition" />
+              <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400 pointer-events-none">inch</span>
+            </div>
+          </div>
+          <div>
+            <label for="capLength" class="block text-xs font-bold text-slate-700 mb-1.5">
+              세로 (이마~뒷통수)
+            </label>
+            <div class="relative">
+              <input type="number" id="capLength" value="10" min="1" max="30" step="0.5"
+                class="w-full px-3 py-2.5 bg-slate-50 focus:bg-white border border-slate-300 rounded-xl text-base font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 transition" />
+              <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400 pointer-events-none">inch</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 1. 캡 제작 비용 설정 (8x10 = 10,000 기준 -> 125 / sq inch) -->
+        <div class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200/80 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <label for="capUnitRate" class="text-xs font-extrabold text-emerald-950 flex items-center gap-1.5">
+                캡 제작 단가 (1 inch² 당)
+                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-600 text-white">8×10 = 10,000</span>
+              </label>
+              <p class="text-[11px] text-emerald-800/80 mt-0.5">소재 프리셋 선택 또는 1 inch²당 제작 단가 직접 입력</p>
+            </div>
+            <div class="relative w-28">
+              <input type="number" id="capUnitRate" value="125" min="0" step="5"
+                class="w-full px-2.5 py-1.5 bg-white border border-emerald-300 rounded-xl text-right text-sm font-extrabold text-emerald-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 tabular-nums" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" data-cap-rate="125"
+              class="cap-preset-btn py-1.5 px-2 rounded-xl border border-emerald-200 bg-white hover:bg-emerald-50 text-[11px] font-semibold text-slate-700 transition cursor-pointer">
+              표준 베이스 <span class="block text-[10px] font-normal text-slate-500">125 /in²</span>
+            </button>
+            <button type="button" data-cap-rate="150"
+              class="cap-preset-btn py-1.5 px-2 rounded-xl border border-emerald-500 bg-emerald-100/80 text-[11px] font-bold text-emerald-900 transition cursor-pointer">
+              스위스·모노 <span class="block text-[10px] font-normal text-emerald-700">150 /in²</span>
+            </button>
+            <button type="button" data-cap-rate="175"
+              class="cap-preset-btn py-1.5 px-2 rounded-xl border border-emerald-200 bg-white hover:bg-emerald-50 text-[11px] font-semibold text-slate-700 transition cursor-pointer">
+              초박형 PU <span class="block text-[10px] font-normal text-slate-500">175 /in²</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 모발 밀도 (Density %) 슬라이더 & 숫자 입력 -->
+        <div class="p-4 rounded-2xl bg-blue-50/70 border border-blue-200/80 space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <label for="densityNumber" class="text-xs font-extrabold text-blue-950 flex items-center gap-1.5">
+                모발 밀도 (Hair Density)
+                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-600 text-white">핵심 연동</span>
+              </label>
+              <p class="text-[11px] text-blue-700/80 mt-0.5">밀도 변경 시 낫팅 공임과 헤어 중량(g) 동시 연동</p>
+            </div>
+            <div class="relative w-24">
+              <input type="number" id="densityNumber" value="100" min="50" max="200" step="5"
+                class="w-full px-2.5 py-1.5 bg-white border border-blue-300 rounded-xl text-right pr-7 text-base font-extrabold text-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-bold text-blue-500 pointer-events-none">%</span>
+            </div>
+          </div>
+
+          <input type="range" id="densitySlider" value="100" min="60" max="160" step="5" class="w-full" />
+
+          <div class="flex justify-between text-[11px] font-semibold text-slate-500 px-0.5">
+            <span>60%</span>
+            <span>80% (소요기준)</span>
+            <span>100% (표준)</span>
+            <span>130%</span>
+            <span>160%</span>
+          </div>
+        </div>
+
+        <!-- 주력 낫팅 기법 -->
+        <div>
+          <label for="knottingMethod" class="block text-xs font-bold text-slate-700 mb-1.5">
+            일반 구역 주력 낫팅 기법 (공임 난이도 계수)
+          </label>
+          <select id="knottingMethod"
+            class="w-full px-3 py-2.5 bg-slate-50 focus:bg-white border border-slate-300 rounded-xl text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 transition">
+            <option value="0.90">더블 낫팅 위주 (×0.90 · 불파트 2배 기준)</option>
+            <option value="1.00" selected>표준 혼합: 앞·정수리 싱글 / 옆·뒤 더블 (×1.00)</option>
+            <option value="1.20">전체 싱글 낫팅 (×1.20)</option>
+            <option value="1.35">V-루프 / 인젝션 고급형 (×1.35)</option>
+          </select>
+        </div>
+
+        <!-- 불파트(Full Part) 구역 설정 (더블 낫팅의 2배 공임) -->
+        <div class="p-4 rounded-2xl bg-rose-50/75 border border-rose-200/90 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <label for="enableFullPart" class="text-xs font-extrabold text-rose-950 flex items-center gap-1.5 cursor-pointer">
+                <input type="checkbox" id="enableFullPart" checked class="rounded text-rose-600 focus:ring-rose-500 w-4 h-4 cursor-pointer" />
+                불파트(Full Part) 구역 분리 계산
+                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-600 text-white">더블 낫팅 ×2배</span>
+              </label>
+              <p class="text-[11px] text-rose-800/80 mt-0.5">전체 캡 중 불파트 면적을 분리해 일반 더블 낫팅의 2배 공임 적용</p>
+            </div>
+            <button type="button" id="btnFullPartAll"
+              class="px-2.5 py-1 rounded-lg bg-white hover:bg-rose-100 border border-rose-300 text-[11px] font-bold text-rose-900 transition cursor-pointer shrink-0">
+              전체 불파트
+            </button>
+          </div>
+
+          <div id="fullPartInputsWrap" class="space-y-2.5">
+            <div class="grid grid-cols-3 gap-2">
+              <div>
+                <label for="fullPartWidth" class="block text-[11px] font-bold text-rose-950 mb-1">불파트 가로</label>
+                <div class="relative">
+                  <input type="number" id="fullPartWidth" value="2" min="0" max="30" step="0.5"
+                    class="w-full px-2.5 py-1.5 bg-white border border-rose-300 rounded-xl text-xs font-extrabold text-slate-900 focus:outline-none focus:ring-2 focus:ring-rose-500 tabular-nums" />
+                  <span class="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-semibold text-slate-400 pointer-events-none">in</span>
+                </div>
+              </div>
+              <div>
+                <label for="fullPartLength" class="block text-[11px] font-bold text-rose-950 mb-1">불파트 세로</label>
+                <div class="relative">
+                  <input type="number" id="fullPartLength" value="5" min="0" max="30" step="0.5"
+                    class="w-full px-2.5 py-1.5 bg-white border border-rose-300 rounded-xl text-xs font-extrabold text-slate-900 focus:outline-none focus:ring-2 focus:ring-rose-500 tabular-nums" />
+                  <span class="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-semibold text-slate-400 pointer-events-none">in</span>
+                </div>
+              </div>
+              <div>
+                <label for="doubleKnottingMult" class="block text-[11px] font-bold text-rose-950 mb-1">더블 기준 계수</label>
+                <div class="relative">
+                  <input type="number" id="doubleKnottingMult" value="0.90" min="0.5" max="3.0" step="0.05"
+                    class="w-full px-2.5 py-1.5 bg-white border border-rose-300 rounded-xl text-xs font-extrabold text-rose-700 focus:outline-none focus:ring-2 focus:ring-rose-500 tabular-nums" />
+                  <span class="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-semibold text-rose-400 pointer-events-none">×2</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] bg-white/80 px-3 py-1.5 rounded-xl border border-rose-200/80 text-rose-950">
+              <span>불파트 면적: <strong id="fullPartAreaBadge" class="tabular-nums">10 in²</strong> (<span id="fullPartRatioBadge" class="tabular-nums">12.5%</span>)</span>
+              <span>일반 구역: <strong id="regularAreaBadge" class="tabular-nums">70 in²</strong> (<span id="regularRatioBadge" class="tabular-nums">87.5%</span>)</span>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] bg-rose-100/80 px-3 py-1.5 rounded-xl border border-rose-300/80 text-rose-950">
+              <span>적용 계수: <strong id="fullPartMultSummary" class="tabular-nums">0.90 × 2 = 1.80배</strong></span>
+              <span>불파트 산출 공임: <strong id="fullPartPanelCostBadge" class="text-rose-700 font-extrabold text-xs tabular-nums">10,125</strong></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 모발 길이 · 로스율 · 전처리/후가공비 설정 -->
+        <div class="p-4 rounded-2xl bg-amber-50/75 border border-amber-200/90 space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-xs font-extrabold text-amber-950 flex items-center gap-1.5">
+                모발 길이 · 로스율 · 가공/마감비
+                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-600 text-white">원모 · 마감 연동</span>
+              </h2>
+              <p class="text-[11px] text-amber-800/80 mt-0.5">6~22인치 길이별 중량, 트리밍 로스(%), 염색·코팅·포장비 반영</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="hairLength" class="block text-[11px] font-bold text-amber-950 mb-1">
+                헤어 길이 (inch)
+              </label>
+              <select id="hairLength"
+                class="w-full px-3 py-2 bg-white border border-amber-300 rounded-xl text-sm font-extrabold text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                <option value="6" selected>6 inch (기준)</option>
+                <option value="8">8 inch</option>
+                <option value="10">10 inch</option>
+                <option value="12">12 inch</option>
+                <option value="14">14 inch</option>
+                <option value="16">16 inch</option>
+                <option value="18">18 inch</option>
+                <option value="20">20 inch</option>
+                <option value="22">22 inch</option>
+              </select>
+            </div>
+            <div>
+              <label for="lossRate" class="block text-[11px] font-bold text-amber-950 mb-1">
+                원모 로스율 / 여유분 (%)
+              </label>
+              <div class="relative">
+                <input type="number" id="lossRate" value="25" min="0" max="100" step="1"
+                  class="w-full px-3 py-2 bg-white border border-amber-300 rounded-xl text-sm font-extrabold text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500 tabular-nums" />
+                <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-amber-500 pointer-events-none">%</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="hairProcessingCost" class="block text-[11px] font-bold text-amber-950 mb-1">
+                전처리비 (염색·블리칭)
+              </label>
+              <input type="number" id="hairProcessingCost" value="6000" min="0" step="500"
+                class="w-full px-3 py-2 bg-white border border-amber-300 rounded-xl text-sm font-extrabold text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500 tabular-nums" />
+            </div>
+            <div>
+              <label for="finishingCost" class="block text-[11px] font-bold text-amber-950 mb-1">
+                후가공·마감비 (코팅·포장)
+              </label>
+              <input type="number" id="finishingCost" value="12000" min="0" step="500"
+                class="w-full px-3 py-2 bg-white border border-amber-300 rounded-xl text-sm font-extrabold text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500 tabular-nums" />
+            </div>
+          </div>
+
+          <!-- 인치별 Kg 단가 설정 그리드 -->
+          <div class="pt-2 border-t border-amber-200/80 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold text-amber-950">인치별 원모 Kg 단가 설정 (자동 저장)</span>
+              <button type="button" id="btnResetKgPrices"
+                class="text-[11px] font-bold text-amber-700 hover:text-amber-950 underline cursor-pointer">
+                단가 초기화
+              </button>
+            </div>
+            <div id="kgPriceInputsGrid" class="grid grid-cols-3 gap-2"></div>
+          </div>
+        </div>
+
+        <!-- 표준 관리비(30%) & 목표 이익율(40%) 설정 패널 -->
+        <div class="p-4 rounded-2xl bg-violet-50/80 border border-violet-200/90 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-xs font-extrabold text-violet-950 flex items-center gap-1.5">
+                표준 관리비 &amp; 목표 이익율 설정
+                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-violet-600 text-white">최종 판매가 산출</span>
+              </h2>
+              <p class="text-[11px] text-violet-800/80 mt-0.5">생산 원가에 관리비와 마진을 반영한 최종 제안가를 계산합니다.</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="overheadRate" class="block text-[11px] font-bold text-violet-950 mb-1">
+                표준 관리비율 (%)
+              </label>
+              <div class="relative">
+                <input type="number" id="overheadRate" value="30" min="0" max="200" step="1"
+                  class="w-full px-3 py-2 bg-white border border-violet-300 rounded-xl text-sm font-extrabold text-violet-900 focus:outline-none focus:ring-2 focus:ring-violet-500 tabular-nums" />
+                <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-violet-400 pointer-events-none">%</span>
+              </div>
+            </div>
+
+            <div>
+              <label for="profitMarginRate" class="block text-[11px] font-bold text-violet-950 mb-1">
+                목표 이익율 (%)
+              </label>
+              <div class="relative">
+                <input type="number" id="profitMarginRate" value="40" min="0" max="300" step="1"
+                  class="w-full px-3 py-2 bg-white border border-violet-300 rounded-xl text-sm font-extrabold text-violet-900 focus:outline-none focus:ring-2 focus:ring-violet-500 tabular-nums" />
+                <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-violet-400 pointer-events-none">%</span>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <label for="pricingFormulaMode" class="block text-[11px] font-bold text-violet-950 mb-1">
+              관리비 · 이익율 적용 산출 기준
+            </label>
+            <select id="pricingFormulaMode"
+              class="w-full px-2.5 py-2 bg-white border border-violet-300 rounded-xl text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-violet-500">
+              <option value="margin_rate" selected>판매가 마진법: (생산원가 + 관리비 30%) ÷ (1 - 이익율 40%)</option>
+              <option value="markup_on_cost_overhead">표준 가산법: (생산원가 + 관리비 30%) × (1 + 이익율 40%)</option>
+              <option value="additive_on_cost">단순 합산법: 생산원가 × (1 + 관리비 30% + 이익율 40%)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- 상세 산출 계수 설정 (접이식) -->
+        <div class="border-t border-slate-100 pt-3">
+          <button type="button" id="btnToggleAdvanced"
+            class="w-full flex items-center justify-between text-xs font-bold text-slate-600 hover:text-slate-900 py-1.5 cursor-pointer">
+            <span>상세 산출 기준 단가 · 계수 조정</span>
+            <svg id="advancedChevron" class="w-4 h-4 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+            </svg>
+          </button>
+
+          <div id="advancedOptionsPanel" class="hidden mt-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-3">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="unitBasePrice" class="block text-[11px] font-bold text-slate-700 mb-1">
+                  낫팅 기준 단가 (/in²)
+                </label>
+                <input type="number" id="unitBasePrice" value="562.5" min="0" step="12.5"
+                  class="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-bold text-slate-900 tabular-nums" />
+              </div>
+              <div>
+                <label for="densitySensitivity" class="block text-[11px] font-bold text-slate-700 mb-1">
+                  밀도 공임 민감도
+                </label>
+                <input type="number" id="densitySensitivity" value="0.75" min="0" max="2" step="0.05"
+                  class="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-bold text-slate-900 tabular-nums" />
+                <p id="sensitivityHint" class="text-[10px] text-slate-500 mt-0.5">밀도 +10% → 공임 +7.5%</p>
+              </div>
+            </div>
+            <div>
+              <label for="hairWeightMode" class="block text-[11px] font-bold text-slate-700 mb-1">
+                길이별 중량 산출 방식
+              </label>
+              <select id="hairWeightMode"
+                class="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-semibold text-slate-800">
+                <option value="0.92" selected>실무 보정 비례 (끝단 숱 감소 반영 · 지수 0.92)</option>
+                <option value="1.00">단순 직선 비례 (길이에 정비례 · 지수 1.00)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- [우측 컬럼 7칸] 실시간 총원가 결과 & 길이별(6~22in) 비교표 -->
+      <div class="lg:col-span-7 space-y-6">
+
+        <!-- 총 예상 비용 히어로 카드 + 3대 원가 구성 비중 바 + 세부 내역 -->
+        <section class="bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-950 rounded-2xl p-5 sm:p-6 text-white shadow-md space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+            <div class="space-y-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-violet-300">최종 판매 제안가 (관리비 + 이익율 포함)</span>
+                <span id="selectedSpecBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white/15 text-blue-100">
+                  8×10in · 100% · 12in
+                </span>
+              </div>
+              <div class="flex items-baseline gap-2.5">
+                <span id="finalSellingPrice" class="text-3xl sm:text-4xl font-extrabold tracking-tight tabular-nums text-amber-300">
+                  0
+                </span>
+                <span id="priceBasisNote" class="text-xs font-medium text-slate-300">
+                  (12인치 정가)
+                </span>
+              </div>
+              <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-300 pt-0.5">
+                <span>순수 생산 원가: <strong id="totalEstimatedCost" class="text-white font-bold tabular-nums">0</strong></span>
+                <span class="text-slate-500">|</span>
+                <span>관리비(<span id="overheadPctLabel">30</span>%): <strong id="overheadAmountDisplay" class="text-violet-300 font-bold tabular-nums">+0</strong></span>
+                <span class="text-slate-500">|</span>
+                <span>이익금(<span id="profitPctLabel">40</span>%): <strong id="profitAmountDisplay" class="text-emerald-300 font-bold tabular-nums">+0</strong></span>
+              </div>
+            </div>
+
+            <button id="btnCopyEstimateSummary" type="button"
+              class="self-start px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-xs font-bold text-white transition cursor-pointer shrink-0">
+              견적 요약 복사
+            </button>
+          </div>
+
+          <!-- 최종 판매가 구성 비중 시각화 바 (캡 + 낫팅 + 원모 + 가공마감 + 관리비 + 이익금) -->
+          <div class="space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] font-semibold">
+              <span class="inline-flex items-center gap-1.5 text-emerald-300">
+                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                캡 <span id="capShareLabel" class="tabular-nums">0%</span>
+              </span>
+              <span class="inline-flex items-center gap-1.5 text-blue-300">
+                <span class="w-2 h-2 rounded-full bg-blue-400"></span>
+                낫팅 <span id="knottingShareLabel" class="tabular-nums">0%</span>
+              </span>
+              <span class="inline-flex items-center gap-1.5 text-amber-300">
+                <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                원모 <span id="hairShareLabel" class="tabular-nums">0%</span>
+              </span>
+              <span class="inline-flex items-center gap-1.5 text-cyan-300">
+                <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+                가공·마감 <span id="finishingShareLabel" class="tabular-nums">0%</span>
+              </span>
+              <span class="inline-flex items-center gap-1.5 text-violet-300">
+                <span class="w-2 h-2 rounded-full bg-violet-400"></span>
+                관리비 <span id="overheadShareLabel" class="tabular-nums">0%</span>
+              </span>
+              <span class="inline-flex items-center gap-1.5 text-pink-300">
+                <span class="w-2 h-2 rounded-full bg-pink-400"></span>
+                이익금 <span id="profitShareLabel" class="tabular-nums">0%</span>
+              </span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-white/10 overflow-hidden flex">
+              <div id="barCapShare" class="bg-emerald-400 h-full transition-all duration-300" style="width: 8%"></div>
+              <div id="barKnottingShare" class="bg-blue-400 h-full transition-all duration-300" style="width: 28%"></div>
+              <div id="barHairShare" class="bg-amber-400 h-full transition-all duration-300" style="width: 12%"></div>
+              <div id="barFinishingShare" class="bg-cyan-400 h-full transition-all duration-300" style="width: 10%"></div>
+              <div id="barOverheadShare" class="bg-violet-400 h-full transition-all duration-300" style="width: 18%"></div>
+              <div id="barProfitShare" class="bg-pink-400 h-full transition-all duration-300" style="width: 24%"></div>
+            </div>
+          </div>
+
+          <!-- 세부 4항목 그리드: 캡 제작비 / 낫팅 공임 / 원모·가공·마감비 / 관리비·이익 합계 -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 pt-2 border-t border-white/10">
+            <div class="bg-white/5 rounded-xl p-3.5 border border-white/10">
+              <span class="text-[11px] font-semibold text-emerald-300 block">1. 캡 제작 비용</span>
+              <div id="capFabricationCost" class="text-lg font-extrabold tabular-nums text-emerald-300 mt-1">12,000</div>
+              <div class="text-[11px] text-slate-300 mt-1 space-y-0.5">
+                <div>면적: <span id="capAreaDisplay" class="font-semibold text-white tabular-nums">80</span> in²</div>
+                <div>단가: <span id="appliedCapRateDisplay" class="tabular-nums">150</span> /in²</div>
+              </div>
+            </div>
+
+            <div class="bg-white/5 rounded-xl p-3.5 border border-white/10">
+              <span class="text-[11px] font-semibold text-blue-200 block">2. 최종 낫팅 공임</span>
+              <div id="finalKnottingCost" class="text-lg font-extrabold tabular-nums text-white mt-1">49,500</div>
+              <div class="text-[11px] text-slate-300 mt-1 space-y-0.5">
+                <div>일반구역: <span id="regularKnottingCostDisplay" class="font-semibold text-white tabular-nums">39,375</span></div>
+                <div>불파트(×2): <span id="fullPartKnottingCostDisplay" class="font-semibold text-rose-300 tabular-nums">10,125</span></div>
+              </div>
+            </div>
+
+            <div class="bg-white/5 rounded-xl p-3.5 border border-white/10">
+              <span class="text-[11px] font-semibold text-amber-200 block">3. 원모·가공·마감비</span>
+              <div id="hairAndFinishingCost" class="text-lg font-extrabold tabular-nums text-amber-300 mt-1">0</div>
+              <div class="text-[11px] text-slate-300 mt-1 space-y-0.5">
+                <div>원모(<span id="grossHairGrams" class="font-bold text-white tabular-nums">78.1</span>g): <span id="hairMaterialCost" class="font-semibold text-amber-200 tabular-nums">0</span></div>
+                <div>전처리+마감: <span id="extraFinishingTotalDisplay" class="font-semibold text-cyan-300 tabular-nums">18,000</span></div>
+              </div>
+            </div>
+
+            <div class="bg-violet-500/15 rounded-xl p-3.5 border border-violet-400/30">
+              <span class="text-[11px] font-semibold text-violet-200 block">4. 관리비 + 이익금</span>
+              <div id="overheadAndProfitSum" class="text-lg font-extrabold tabular-nums text-violet-200 mt-1">0</div>
+              <div class="text-[11px] text-slate-300 mt-1 space-y-0.5">
+                <div>관리비: <span id="cardOverheadAmount" class="font-semibold text-white tabular-nums">0</span></div>
+                <div>이익금: <span id="cardProfitAmount" class="font-semibold text-pink-300 tabular-nums">0</span></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 인치별(6~22 inch) 단가 · 예상 중량 · 헤어 자재비 · 총 생산 원가 · 최종 판매가 비교표 -->
+        <section class="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
+          <div class="px-5 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-extrabold text-slate-900">인치별(6~22 inch) 중량 · 생산 원가 · 최종 판매가 비교표</h2>
+              <p id="comparisonSubtitle" class="text-xs text-slate-500 mt-0.5">
+                캡 8×10 inch · 밀도 100% 기준 (행을 클릭하면 해당 길이로 바로 선택됩니다)
+              </p>
+            </div>
+            <span id="tableFormulaBadge" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-violet-50 text-violet-700 self-start sm:self-center">
+              관리비 30% + 이익율 40% 반영
+            </span>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  <th class="py-3 px-4">길이</th>
+                  <th class="py-3 px-3 text-right">중량 (g)</th>
+                  <th class="py-3 px-3 text-right text-amber-700">원모 자재비</th>
+                  <th class="py-3 px-3 text-right text-slate-700">총 생산 원가</th>
+                  <th class="py-3 px-4 text-right text-violet-700">최종 판매가</th>
+                </tr>
+              </thead>
+              <tbody id="lengthComparisonBody" class="divide-y divide-slate-100">
+                <!-- JS 동적 렌더링 -->
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+      </div>
+    </div>
+
+  </div>
+
+  <!-- 개발자 연동 모달 -->
+  <div id="devModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-3xl w-full max-h-[88vh] flex flex-col overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">기존 시스템 연동용 순수 JS 함수 &amp; 현재 인치별 단가표</h3>
+          <p class="text-xs text-slate-500 mt-0.5">현재 설정된 인치별 Kg 단가가 반영된 독립 실행 JavaScript 코드를 복사할 수 있습니다.</p>
+        </div>
+        <button id="btnCloseDevModal" type="button" class="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-100 cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+
+      <!-- 탭 메뉴 -->
+      <div class="px-6 pt-3 bg-slate-50 border-b border-slate-200 flex gap-2">
+        <button type="button" data-tab="tabJsCode" class="dev-tab-btn px-4 py-2 text-xs font-bold rounded-t-lg border-t border-x border-slate-200 bg-white text-blue-600 cursor-pointer">
+          순수 JS 함수 + 현재 단가표
+        </button>
+        <button type="button" data-tab="tabJsonOutput" class="dev-tab-btn px-4 py-2 text-xs font-semibold rounded-t-lg text-slate-600 hover:text-slate-900 cursor-pointer">
+          현재 견적 결과 JSON
+        </button>
+      </div>
+
+      <!-- 코드 본문 -->
+      <div class="p-5 overflow-y-auto flex-1 bg-slate-900 text-slate-100 font-mono text-xs leading-relaxed">
+        <div id="tabJsCode" class="dev-tab-content">
+          <div class="flex justify-end mb-2">
+            <button type="button" id="btnCopyJsSnippet"
+              class="px-3 py-1.5 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-sans font-semibold transition cursor-pointer">
+              JS 코드 복사
+            </button>
+          </div>
+          <pre id="jsSnippetBlock" class="overflow-x-auto text-emerald-300"></pre>
+        </div>
+
+        <div id="tabJsonOutput" class="dev-tab-content hidden">
+          <div class="flex justify-end mb-2">
+            <button type="button" id="btnCopyJsonSnippet"
+              class="px-3 py-1.5 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-sans font-semibold transition cursor-pointer">
+              JSON 복사
+            </button>
+          </div>
+          <pre id="jsonSnippetBlock" class="overflow-x-auto text-amber-200"></pre>
+        </div>
+      </div>
+
+      <div class="px-6 py-3 bg-slate-50 border-t border-slate-200 flex justify-end">
+        <button id="btnCloseDevModalFooter" type="button"
+          class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold rounded-xl cursor-pointer">
+          닫기
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 토스트 알림 -->
+  <div id="toastNotification" class="fixed bottom-5 right-5 z-50 transform translate-y-16 opacity-0 transition-all duration-300 bg-slate-900 text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-lg flex items-center gap-2">
+    <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+    </svg>
+    <span id="toastMessage">복사되었습니다.</span>
+  </div>
+
+  <script>
+    const STORAGE_KEY_KG_PRICES = 'wig_calc_kg_prices_v3';
+
+    const DEFAULT_KG_PRICES = {
+      6:  120000,
+      8:  180000,
+      10: 250000,
+      12: 300000,
+      14: 350000,
+      16: 550000,
+      18: 700000,
+      20: 1000000,
+      22: 1350000
+    };
+
+    const TABLE_LENGTHS = [6, 8, 10, 12, 14, 16, 18, 20, 22];
+
+    function loadSavedKgPrices() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_KG_PRICES);
+        if (!raw) return { ...DEFAULT_KG_PRICES };
+        const parsed = JSON.parse(raw);
+        const merged = { ...DEFAULT_KG_PRICES };
+        Object.keys(DEFAULT_KG_PRICES).forEach((len) => {
+          const val = Number(parsed[len]);
+          if (!Number.isNaN(val) && val >= 0) {
+            merged[len] = val;
+          }
+        });
+        return merged;
+      } catch (e) {
+        return { ...DEFAULT_KG_PRICES };
+      }
+    }
+
+    function saveKgPrices(pricesObj) {
+      try {
+        localStorage.setItem(STORAGE_KEY_KG_PRICES, JSON.stringify(pricesObj));
+      } catch (e) {
+        // storage 제한 환경 무시
+      }
+    }
+
+    /**
+     * 인치 길이에 따른 Kg 단가 조회 및 중간·초과 길이 자동 보간
+     */
+    function getPricePerKgForLength(lengthInch, kgPrices = DEFAULT_KG_PRICES) {
+      const len = Number(lengthInch);
+      if (Object.prototype.hasOwnProperty.call(kgPrices, len)) {
+        return {
+          pricePerKg: Number(kgPrices[len]) || 0,
+          note: `${len}인치 정가`
+        };
+      }
+      const keys = Object.keys(kgPrices).map(Number).sort((a, b) => a - b);
+      if (len <= keys[0]) {
+        return {
+          pricePerKg: Number(kgPrices[keys[0]]) || 0,
+          note: `${keys[0]}인치 기준 적용`
+        };
+      }
+      if (len > keys[keys.length - 1]) {
+        const last = keys[keys.length - 1];
+        const prev = keys[keys.length - 2] || last - 2;
+        const slope = (kgPrices[last] - kgPrices[prev]) / Math.max(1, last - prev);
+        return {
+          pricePerKg: Math.max(0, Math.round(kgPrices[last] + slope * (len - last))),
+          note: `${len}인치 추세 추정가`
+        };
+      }
+      for (let i = 0; i < keys.length - 1; i++) {
+        const a = keys[i];
+        const b = keys[i + 1];
+        if (len > a && len < b) {
+          const ratio = (len - a) / (b - a);
+          return {
+            pricePerKg: Math.round(kgPrices[a] + (kgPrices[b] - kgPrices[a]) * ratio),
+            note: `${a}~${b}인치 보간가`
+          };
+        }
+      }
+      return {
+        pricePerKg: Number(kgPrices[keys[keys.length - 1]]) || 0,
+        note: '기준 단가 적용'
+      };
+    }
+
+    /**
+     * 관리비와 이익율 공식을 적용해 관리비 금액, 이익금, 최종 판매가를 계산합니다.
+     */
+    function applyOverheadAndProfit(baseProductionCost, overheadRatePercent = 30, profitMarginRatePercent = 40, formulaMode = 'markup_on_cost_overhead') {
+      const cost = Math.max(0, Number(baseProductionCost) || 0);
+      const ovRate = Math.max(0, Number(overheadRatePercent) || 0) / 100;
+      const prRate = Math.max(0, Number(profitMarginRatePercent) || 0) / 100;
+
+      const overheadAmount = Math.round(cost * ovRate);
+      const costWithOverhead = cost + overheadAmount;
+
+      let profitAmount = 0;
+      let finalSellingPrice = 0;
+
+      if (formulaMode === 'additive_on_cost') {
+        profitAmount = Math.round(cost * prRate);
+        finalSellingPrice = cost + overheadAmount + profitAmount;
+      } else if (formulaMode === 'margin_rate') {
+        const safeDivisor = Math.max(0.05, 1 - Math.min(0.95, prRate));
+        finalSellingPrice = Math.round(costWithOverhead / safeDivisor);
+        profitAmount = Math.max(0, finalSellingPrice - costWithOverhead);
+      } else {
+        profitAmount = Math.round(costWithOverhead * prRate);
+        finalSellingPrice = costWithOverhead + profitAmount;
+      }
+
+      return {
+        overheadAmount,
+        costWithOverhead,
+        profitAmount,
+        finalSellingPrice
+      };
+    }
+
+    /**
+     * 가발 캡 제작비 · 낫팅 공임(일반구역 + 불파트[더블 낫팅 2배] 분리 계산) · 헤어 소요량(g) · 원모 자재비 · 총 생산 원가 · 최종 판매가 통합 계산 순수 함수
+     */
+    function calculateWigTotalCost({
+      width = 8,
+      length = 10,
+      capUnitRate = 150,
+      methodMultiplier = 1.0,
+      enableFullPart = true,
+      fullPartWidth = 2,
+      fullPartLength = 5,
+      doubleKnottingMultiplier = 0.90,
+      densityPercent = 100,
+      hairLengthInch = 6,
+      lossRatePercent = 25,
+      hairProcessingCost = 6000,
+      finishingCost = 12000,
+      unitBasePrice = 562.5,
+      densitySensitivity = 0.75,
+      lengthExponent = 0.92,
+      overheadRatePercent = 30,
+      profitMarginRatePercent = 40,
+      pricingFormulaMode = 'margin_rate',
+      kgPrices = DEFAULT_KG_PRICES
+    }) {
+      const safeW = Math.max(0, Number(width) || 0);
+      const safeL = Math.max(0, Number(length) || 0);
+      const safeCapRate = Math.max(0, Number(capUnitRate) || 0);
+      const safeDensity = Math.max(10, Number(densityPercent) || 100);
+      const safeHairLen = Math.max(1, Number(hairLengthInch) || 6);
+      const safeLoss = Math.max(0, Number(lossRatePercent) || 0);
+      const safeProcessingCost = Math.max(0, Number(hairProcessingCost) || 0);
+      const safeFinishingCost = Math.max(0, Number(finishingCost) || 0);
+      const safeUnitPrice = Math.max(0, Number(unitBasePrice) || 0);
+      const safeSensitivity = Math.max(0, Number(densitySensitivity) ?? 0.75);
+      const safeExponent = Number(lengthExponent) || 0.92;
+      const safeOverheadPct = Math.max(0, Number(overheadRatePercent) ?? 30);
+      const safeProfitPct = Math.max(0, Number(profitMarginRatePercent) ?? 40);
+
+      // 1. 캡 제작 비용 계산 (8x10 = 80 sq inch * 150 = 12,000 기준)
+      const areaIndex = safeW * safeL;
+      const capFabricationCost = Math.round(areaIndex * safeCapRate);
+
+      // 2. 불파트(Full Part) 면적 및 일반 구역 면적 분리 계산
+      const rawFpW = enableFullPart ? Math.max(0, Number(fullPartWidth) || 0) : 0;
+      const rawFpL = enableFullPart ? Math.max(0, Number(fullPartLength) || 0) : 0;
+      const effectiveFpW = Math.min(safeW, rawFpW);
+      const effectiveFpL = Math.min(safeL, rawFpL);
+      const fullPartArea = Math.min(areaIndex, effectiveFpW * effectiveFpL);
+      const regularArea = Math.max(0, areaIndex - fullPartArea);
+
+      // 3. 낫팅 공임 계산 (일반 구역 + 불파트 구역[더블 낫팅의 2배])
+      const legacyCost = Math.round((safeW + safeL) * 2500);
+      const baseAreaCost = Math.round(areaIndex * safeUnitPrice);
+      const costDensityMultiplier = Math.max(0.5, 1 + ((safeDensity - 100) / 100) * safeSensitivity);
+
+      const safeDoubleMult = Math.max(0.1, Number(doubleKnottingMultiplier) || 0.90);
+      const fullPartMethodMultiplier = safeDoubleMult * 2; // 더블 낫팅의 2배 공임
+
+      const regularKnottingCost = Math.round((regularArea * safeUnitPrice) * methodMultiplier * costDensityMultiplier);
+      const fullPartKnottingCost = Math.round((fullPartArea * safeUnitPrice) * fullPartMethodMultiplier * costDensityMultiplier);
+      const finalKnottingCost = regularKnottingCost + fullPartKnottingCost;
+      const totalCostMultiplier = baseAreaCost > 0 ? finalKnottingCost / baseAreaCost : 0;
+
+      // 4. 헤어 중량(g) 계산 (8x10 캡, 80% 밀도, 6인치 = 50g 기준)
+      const hairAreaRatio = areaIndex / 80;
+      const hairDensityRatio = safeDensity / 80;
+      const hairLengthRatio = Math.pow(safeHairLen / 6, safeExponent);
+
+      const netHairGrams = Number((50 * hairAreaRatio * hairDensityRatio * hairLengthRatio).toFixed(1));
+      const grossHairGrams = Number((netHairGrams * (1 + safeLoss / 100)).toFixed(1));
+
+      // 5. 헤어 재료비 및 전처리·후가공비 계산
+      const priceInfo = getPricePerKgForLength(safeHairLen, kgPrices);
+      const pricePerKg = priceInfo.pricePerKg;
+      const pricePerGram = pricePerKg / 1000;
+      const hairMaterialCost = Math.round((grossHairGrams / 1000) * pricePerKg);
+      const extraFinishingTotal = safeProcessingCost + safeFinishingCost;
+
+      // 6. 순수 생산 원가 합계 (캡 제작비 + 낫팅 공임 + 원모 자재비 + 전처리/후가공비)
+      const totalProductionCost = capFabricationCost + finalKnottingCost + hairMaterialCost + extraFinishingTotal;
+
+      // 7. 표준 관리비(30%) & 이익율(40%) 반영 최종 판매가 계산
+      const pricing = applyOverheadAndProfit(totalProductionCost, safeOverheadPct, safeProfitPct, pricingFormulaMode);
+
+      // 최종 판매가 기준 6대 구성 비율(%)
+      const denom = pricing.finalSellingPrice > 0 ? pricing.finalSellingPrice : 1;
+      const capSharePct = pricing.finalSellingPrice > 0 ? Number(((capFabricationCost / denom) * 100).toFixed(1)) : 0;
+      const knottingSharePct = pricing.finalSellingPrice > 0 ? Number(((finalKnottingCost / denom) * 100).toFixed(1)) : 0;
+      const hairSharePct = pricing.finalSellingPrice > 0 ? Number(((hairMaterialCost / denom) * 100).toFixed(1)) : 0;
+      const finishingSharePct = pricing.finalSellingPrice > 0 ? Number(((extraFinishingTotal / denom) * 100).toFixed(1)) : 0;
+      const overheadSharePct = pricing.finalSellingPrice > 0 ? Number(((pricing.overheadAmount / denom) * 100).toFixed(1)) : 0;
+      const profitSharePct = pricing.finalSellingPrice > 0
+        ? Number(Math.max(0, 100 - capSharePct - knottingSharePct - hairSharePct - finishingSharePct - overheadSharePct).toFixed(1))
+        : 0;
+
+      // 8. 비교표(6~22 inch) 데이터 생성
+      const comparisonRows = TABLE_LENGTHS.map((lenInch) => {
+        const lenRatio = Math.pow(lenInch / 6, safeExponent);
+        const netG = Number((50 * hairAreaRatio * hairDensityRatio * lenRatio).toFixed(1));
+        const grossG = Number((netG * (1 + safeLoss / 100)).toFixed(1));
+        const pInfo = getPricePerKgForLength(lenInch, kgPrices);
+        const gPrice = pInfo.pricePerKg / 1000;
+        const matCost = Math.round((grossG / 1000) * pInfo.pricePerKg);
+        const rowProdCost = capFabricationCost + finalKnottingCost + matCost + extraFinishingTotal;
+        const rowPricing = applyOverheadAndProfit(rowProdCost, safeOverheadPct, safeProfitPct, pricingFormulaMode);
+
+        return {
+          lengthInch: lenInch,
+          pricePerKg: pInfo.pricePerKg,
+          pricePerGram: Number(gPrice.toFixed(1)),
+          netGrams: netG,
+          grossGrams: grossG,
+          hairMaterialCost: matCost,
+          totalProductionCost: rowProdCost,
+          finalSellingPrice: rowPricing.finalSellingPrice,
+          isSelected: Math.abs(lenInch - safeHairLen) < 0.01
+        };
+      });
+
+      return {
+        inputs: {
+          width: safeW,
+          length: safeL,
+          capUnitRate: safeCapRate,
+          methodMultiplier,
+          enableFullPart: Boolean(enableFullPart),
+          fullPartWidth: effectiveFpW,
+          fullPartLength: effectiveFpL,
+          doubleKnottingMultiplier: safeDoubleMult,
+          densityPercent: safeDensity,
+          hairLengthInch: safeHairLen,
+          lossRatePercent: safeLoss,
+          hairProcessingCost: safeProcessingCost,
+          finishingCost: safeFinishingCost,
+          unitBasePrice: safeUnitPrice,
+          densitySensitivity: safeSensitivity,
+          lengthExponent: safeExponent,
+          overheadRatePercent: safeOverheadPct,
+          profitMarginRatePercent: safeProfitPct,
+          pricingFormulaMode
+        },
+        cap: {
+          areaIndex: Number(areaIndex.toFixed(2)),
+          capUnitRate: safeCapRate,
+          capFabricationCost
+        },
+        knotting: {
+          areaIndex: Number(areaIndex.toFixed(2)),
+          regularArea: Number(regularArea.toFixed(2)),
+          fullPartArea: Number(fullPartArea.toFixed(2)),
+          fullPartRatioPct: areaIndex > 0 ? Number(((fullPartArea / areaIndex) * 100).toFixed(1)) : 0,
+          regularRatioPct: areaIndex > 0 ? Number(((regularArea / areaIndex) * 100).toFixed(1)) : 0,
+          fullPartMethodMultiplier: Number(fullPartMethodMultiplier.toFixed(2)),
+          legacyCost,
+          baseAreaCost,
+          costDensityMultiplier: Number(costDensityMultiplier.toFixed(3)),
+          totalCostMultiplier: Number(totalCostMultiplier.toFixed(3)),
+          regularKnottingCost,
+          fullPartKnottingCost,
+          finalKnottingCost
+        },
+        hair: {
+          hairAreaRatio: Number(hairAreaRatio.toFixed(2)),
+          hairDensityRatio: Number(hairDensityRatio.toFixed(2)),
+          hairLengthRatio: Number(hairLengthRatio.toFixed(2)),
+          netHairGrams,
+          grossHairGrams
+        },
+        material: {
+          pricePerKg,
+          pricePerGram: Number(pricePerGram.toFixed(1)),
+          priceNote: priceInfo.note,
+          hairMaterialCost,
+          hairProcessingCost: safeProcessingCost,
+          finishingCost: safeFinishingCost,
+          extraFinishingTotal
+        },
+        pricing: {
+          totalProductionCost,
+          overheadRatePercent: safeOverheadPct,
+          overheadAmount: pricing.overheadAmount,
+          costWithOverhead: pricing.costWithOverhead,
+          profitMarginRatePercent: safeProfitPct,
+          profitAmount: pricing.profitAmount,
+          finalSellingPrice: pricing.finalSellingPrice,
+          pricingFormulaMode
+        },
+        shares: {
+          capSharePct,
+          knottingSharePct,
+          hairSharePct,
+          finishingSharePct,
+          overheadSharePct,
+          profitSharePct
+        },
+        totalEstimatedCost: totalProductionCost,
+        finalSellingPrice: pricing.finalSellingPrice,
+        kgPrices: { ...kgPrices },
+        comparisonRows
+      };
+    }
+
+    function buildStandaloneJsCode(kgPrices) {
+      const formattedTable = Object.entries(kgPrices)
+        .map(([len, price]) => `  ${len}: ${Number(price) || 0}`)
+        .join(',\n');
+
+      return `/**
+ * 가발 캡 제작비 + 낫팅 공임(일반구역 + 불파트[더블낫팅 2배] 분리) + 원모 자재비(로스율 포함) + 전처리·후가공비 + 관리비(30%) + 이익율(40%) 통합 계산 함수
+ */
+const HAIR_KG_PRICES = {
+${formattedTable}
+};
+
+function getHairPricePerKg(lengthInch, priceTable = HAIR_KG_PRICES) {
+  const len = Number(lengthInch);
+  if (Object.prototype.hasOwnProperty.call(priceTable, len)) {
+    return Number(priceTable[len]) || 0;
+  }
+  const keys = Object.keys(priceTable).map(Number).sort((a, b) => a - b);
+  if (len > keys[keys.length - 1]) {
+    const last = keys[keys.length - 1];
+    const prev = keys[keys.length - 2] || last - 2;
+    const slope = ((priceTable[last] - priceTable[prev]) / (last - prev));
+    return Math.max(0, Math.round(priceTable[last] + slope * (len - last)));
+  }
+  for (let i = 0; i < keys.length - 1; i++) {
+    const a = keys[i], b = keys[i + 1];
+    if (len > a && len < b) {
+      const ratio = (len - a) / (b - a);
+      return Math.round(priceTable[a] + (priceTable[b] - priceTable[a]) * ratio);
+    }
+  }
+  return Number(priceTable[keys[keys.length - 1]]) || 0;
+}
+
+function calculateWigTotalCost({
+  width = 8,
+  length = 10,
+  capUnitRate = 150,
+  methodMultiplier = 1.0,
+  enableFullPart = true,
+  fullPartWidth = 2,
+  fullPartLength = 5,
+  doubleKnottingMultiplier = 0.90,
+  densityPercent = 100,
+  hairLengthInch = 6,
+  lossRatePercent = 25,
+  hairProcessingCost = 6000,
+  finishingCost = 12000,
+  unitBasePrice = 562.5,
+  densitySensitivity = 0.75,
+  lengthExponent = 0.92,
+  overheadRatePercent = 30,
+  profitMarginRatePercent = 40,
+  pricingFormulaMode = 'margin_rate',
+  priceTable = HAIR_KG_PRICES
+}) {
+  const area = width * length;
+  const capFabricationCost = Math.round(area * capUnitRate);
+
+  const fpW = enableFullPart ? Math.min(width, Math.max(0, fullPartWidth)) : 0;
+  const fpL = enableFullPart ? Math.min(length, Math.max(0, fullPartLength)) : 0;
+  const fullPartArea = Math.min(area, fpW * fpL);
+  const regularArea = Math.max(0, area - fullPartArea);
+
+  const densityCostMult = Math.max(0.5, 1 + ((densityPercent - 100) / 100) * densitySensitivity);
+  const regularKnottingCost = Math.round((regularArea * unitBasePrice) * methodMultiplier * densityCostMult);
+  const fullPartKnottingCost = Math.round((fullPartArea * unitBasePrice) * (doubleKnottingMultiplier * 2) * densityCostMult);
+  const finalKnottingCost = regularKnottingCost + fullPartKnottingCost;
+
+  const netGrams = Number((50 * (area / 80) * (densityPercent / 80) * Math.pow(hairLengthInch / 6, lengthExponent)).toFixed(1));
+  const grossGrams = Number((netGrams * (1 + lossRatePercent / 100)).toFixed(1));
+
+  const pricePerKg = getHairPricePerKg(hairLengthInch, priceTable);
+  const hairMaterialCost = Math.round((grossGrams / 1000) * pricePerKg);
+  const extraFinishingTotal = hairProcessingCost + finishingCost;
+
+  // 순수 생산 원가 합계
+  const totalProductionCost = capFabricationCost + finalKnottingCost + hairMaterialCost + extraFinishingTotal;
+
+  // 표준 관리비 및 목표 이익율 반영
+  const ovRate = overheadRatePercent / 100;
+  const prRate = profitMarginRatePercent / 100;
+  const overheadAmount = Math.round(totalProductionCost * ovRate);
+  const costWithOverhead = totalProductionCost + overheadAmount;
+
+  let profitAmount = 0;
+  let finalSellingPrice = 0;
+  if (pricingFormulaMode === 'additive_on_cost') {
+    profitAmount = Math.round(totalProductionCost * prRate);
+    finalSellingPrice = totalProductionCost + overheadAmount + profitAmount;
+  } else if (pricingFormulaMode === 'margin_rate') {
+    finalSellingPrice = Math.round(costWithOverhead / Math.max(0.05, 1 - Math.min(0.95, prRate)));
+    profitAmount = Math.max(0, finalSellingPrice - costWithOverhead);
+  } else {
+    profitAmount = Math.round(costWithOverhead * prRate);
+    finalSellingPrice = costWithOverhead + profitAmount;
+  }
+
+  return {
+    capFabricationCost,
+    regularArea,
+    fullPartArea,
+    regularKnottingCost,
+    fullPartKnottingCost,
+    finalKnottingCost,
+    netGrams,
+    grossGrams,
+    pricePerKg,
+    hairMaterialCost,
+    extraFinishingTotal,
+    totalProductionCost,
+    overheadAmount,
+    profitAmount,
+    finalSellingPrice
+  };
+}`;
+    }
+
+    let currentKgPrices = loadSavedKgPrices();
+    let latestResult = null;
+
+    function showToast(msg) {
+      const toast = document.getElementById('toastNotification');
+      document.getElementById('toastMessage').textContent = msg;
+      toast.classList.remove('translate-y-16', 'opacity-0');
+      setTimeout(() => {
+        toast.classList.add('translate-y-16', 'opacity-0');
+      }, 2400);
+    }
+
+    function copyTextToClipboard(text, message = '클립보드에 복사되었습니다.') {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast(message);
+      } catch (err) {
+        showToast('복사에 실패했습니다. 직접 선택해 복사해주세요.');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function renderKgPriceInputs() {
+      const grid = document.getElementById('kgPriceInputsGrid');
+      const lengths = Object.keys(DEFAULT_KG_PRICES).map(Number).sort((a, b) => a - b);
+
+      grid.innerHTML = lengths.map((len) => {
+        const val = currentKgPrices[len] ?? DEFAULT_KG_PRICES[len];
+        return `
+          <div class="bg-white rounded-xl p-2 border border-amber-200/90">
+            <label for="kgPrice_${len}" class="block text-[11px] font-bold text-slate-600 mb-1">
+              ${len}인치 (/Kg)
+            </label>
+            <input type="number" id="kgPrice_${len}" data-len="${len}" value="${val}" min="0" step="5000"
+              class="kg-price-input w-full px-2 py-1 bg-amber-50/40 focus:bg-white border border-slate-200 rounded-lg text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500 tabular-nums" />
+          </div>
+        `;
+      }).join('');
+
+      document.querySelectorAll('.kg-price-input').forEach((input) => {
+        input.addEventListener('input', (e) => {
+          const len = Number(e.target.dataset.len);
+          const num = Math.max(0, parseFloat(e.target.value) || 0);
+          currentKgPrices[len] = num;
+          saveKgPrices(currentKgPrices);
+          recalculateAndRender();
+        });
+      });
+    }
+
+    function updatePresetButtons(width, length) {
+      document.querySelectorAll('.preset-btn').forEach((btn) => {
+        const bw = Number(btn.dataset.w);
+        const bl = Number(btn.dataset.l);
+        const isActive = Math.abs(bw - width) < 0.01 && Math.abs(bl - length) < 0.01;
+        if (isActive) {
+          btn.classList.remove('border-slate-200', 'bg-slate-50', 'text-slate-700', 'font-semibold');
+          btn.classList.add('border-blue-500', 'bg-blue-50', 'text-blue-700', 'font-bold');
+        } else {
+          btn.classList.remove('border-blue-500', 'bg-blue-50', 'text-blue-700', 'font-bold');
+          btn.classList.add('border-slate-200', 'bg-slate-50', 'text-slate-700', 'font-semibold');
+        }
+      });
+    }
+
+    function updateCapPresetButtons(capUnitRate) {
+      document.querySelectorAll('.cap-preset-btn').forEach((btn) => {
+        const rate = Number(btn.dataset.capRate);
+        const isActive = Math.abs(rate - capUnitRate) < 0.01;
+        if (isActive) {
+          btn.classList.remove('border-emerald-200', 'bg-white', 'text-slate-700', 'font-semibold');
+          btn.classList.add('border-emerald-500', 'bg-emerald-100/80', 'text-emerald-900', 'font-bold');
+        } else {
+          btn.classList.remove('border-emerald-500', 'bg-emerald-100/80', 'text-emerald-900', 'font-bold');
+          btn.classList.add('border-emerald-200', 'bg-white', 'text-slate-700', 'font-semibold');
+        }
+      });
+    }
+
+    function recalculateAndRender() {
+      recalculateAndUpdateUI();
+    }
+
+    function recalculateAndUpdateUI() {
+      const width = parseFloat(document.getElementById('capWidth').value) || 0;
+      const length = parseFloat(document.getElementById('capLength').value) || 0;
+      const capUnitRate = parseFloat(document.getElementById('capUnitRate').value) || 0;
+      const methodMultiplier = parseFloat(document.getElementById('knottingMethod').value) || 1.0;
+      const enableFullPart = document.getElementById('enableFullPart').checked;
+      const fullPartWidth = parseFloat(document.getElementById('fullPartWidth').value) || 0;
+      const fullPartLength = parseFloat(document.getElementById('fullPartLength').value) || 0;
+      const doubleKnottingMultiplier = parseFloat(document.getElementById('doubleKnottingMult').value) || 0.90;
+      const densityPercent = parseFloat(document.getElementById('densityNumber').value) || 100;
+      const hairLengthInch = parseFloat(document.getElementById('hairLength').value) || 6;
+      const lossRatePercent = parseFloat(document.getElementById('lossRate').value) || 0;
+      const hairProcessingCost = parseFloat(document.getElementById('hairProcessingCost').value) || 0;
+      const finishingCost = parseFloat(document.getElementById('finishingCost').value) || 0;
+      const unitBasePrice = parseFloat(document.getElementById('unitBasePrice').value) || 0;
+      const densitySensitivity = parseFloat(document.getElementById('densitySensitivity').value) ?? 0.75;
+      const lengthExponent = parseFloat(document.getElementById('hairWeightMode').value) || 0.92;
+      const overheadRatePercent = parseFloat(document.getElementById('overheadRate').value) ?? 30;
+      const profitMarginRatePercent = parseFloat(document.getElementById('profitMarginRate').value) ?? 40;
+      const pricingFormulaMode = document.getElementById('pricingFormulaMode').value || 'margin_rate';
+
+      const fpWrap = document.getElementById('fullPartInputsWrap');
+      if (enableFullPart) {
+        fpWrap.classList.remove('opacity-50', 'pointer-events-none');
+      } else {
+        fpWrap.classList.add('opacity-50', 'pointer-events-none');
+      }
+
+      updatePresetButtons(width, length);
+      updateCapPresetButtons(capUnitRate);
+
+      const pctPer10 = (densitySensitivity * 10).toFixed(1).replace(/\.0$/, '');
+      document.getElementById('sensitivityHint').textContent = `밀도 +10% → 공임 +${pctPer10}%`;
+
+      const res = calculateWigTotalCost({
+        width,
+        length,
+        capUnitRate,
+        methodMultiplier,
+        enableFullPart,
+        fullPartWidth,
+        fullPartLength,
+        doubleKnottingMultiplier,
+        densityPercent,
+        hairLengthInch,
+        lossRatePercent,
+        hairProcessingCost,
+        finishingCost,
+        unitBasePrice,
+        densitySensitivity,
+        lengthExponent,
+        overheadRatePercent,
+        profitMarginRatePercent,
+        pricingFormulaMode,
+        kgPrices: currentKgPrices
+      });
+
+      latestResult = res;
+
+      // 불파트 면적 및 비율 배지 업데이트
+      document.getElementById('fullPartAreaBadge').textContent = `${res.knotting.fullPartArea} in²`;
+      document.getElementById('fullPartRatioBadge').textContent = `${res.knotting.fullPartRatioPct}%`;
+      document.getElementById('regularAreaBadge').textContent = `${res.knotting.regularArea} in²`;
+      document.getElementById('regularRatioBadge').textContent = `${res.knotting.regularRatioPct}%`;
+      document.getElementById('fullPartMultSummary').textContent =
+        `${res.inputs.doubleKnottingMultiplier.toFixed(2)} × 2 = ${res.knotting.fullPartMethodMultiplier.toFixed(2)}배`;
+      document.getElementById('fullPartPanelCostBadge').textContent =
+        res.knotting.fullPartKnottingCost.toLocaleString();
+
+      // 상단 면적 & 선택 스펙 배지
+      document.getElementById('capAreaTag').textContent = `면적지수 ${res.knotting.areaIndex}`;
+      const fpBadgeText = res.inputs.enableFullPart && res.knotting.fullPartArea > 0
+        ? ` · 불파트 ${res.inputs.fullPartWidth}×${res.inputs.fullPartLength}in`
+        : '';
+      document.getElementById('selectedSpecBadge').textContent =
+        `${res.inputs.width}×${res.inputs.length}in${fpBadgeText} · ${res.inputs.densityPercent}% · ${res.inputs.hairLengthInch}in`;
+
+      // 최종 판매가 및 생산 원가 · 관리비 · 이익금 업데이트
+      document.getElementById('finalSellingPrice').textContent = res.pricing.finalSellingPrice.toLocaleString();
+      document.getElementById('priceBasisNote').textContent = `(${res.material.priceNote})`;
+      document.getElementById('totalEstimatedCost').textContent = res.pricing.totalProductionCost.toLocaleString();
+      document.getElementById('overheadPctLabel').textContent = res.pricing.overheadRatePercent;
+      document.getElementById('overheadAmountDisplay').textContent = `+${res.pricing.overheadAmount.toLocaleString()}`;
+      document.getElementById('profitPctLabel').textContent = res.pricing.profitMarginRatePercent;
+      document.getElementById('profitAmountDisplay').textContent = `+${res.pricing.profitAmount.toLocaleString()}`;
+
+      // 6대 구성 비중 바 업데이트
+      document.getElementById('capShareLabel').textContent = `${res.shares.capSharePct}%`;
+      document.getElementById('knottingShareLabel').textContent = `${res.shares.knottingSharePct}%`;
+      document.getElementById('hairShareLabel').textContent = `${res.shares.hairSharePct}%`;
+      document.getElementById('finishingShareLabel').textContent = `${res.shares.finishingSharePct}%`;
+      document.getElementById('overheadShareLabel').textContent = `${res.shares.overheadSharePct}%`;
+      document.getElementById('profitShareLabel').textContent = `${res.shares.profitSharePct}%`;
+
+      document.getElementById('barCapShare').style.width = `${res.shares.capSharePct}%`;
+      document.getElementById('barKnottingShare').style.width = `${res.shares.knottingSharePct}%`;
+      document.getElementById('barHairShare').style.width = `${res.shares.hairSharePct}%`;
+      document.getElementById('barFinishingShare').style.width = `${res.shares.finishingSharePct}%`;
+      document.getElementById('barOverheadShare').style.width = `${res.shares.overheadSharePct}%`;
+      document.getElementById('barProfitShare').style.width = `${res.shares.profitSharePct}%`;
+
+      // 세부 4항목 카드 업데이트
+      document.getElementById('capFabricationCost').textContent = res.cap.capFabricationCost.toLocaleString();
+      document.getElementById('capAreaDisplay').textContent = res.cap.areaIndex;
+      document.getElementById('appliedCapRateDisplay').textContent = res.cap.capUnitRate.toLocaleString();
+
+      document.getElementById('finalKnottingCost').textContent = res.knotting.finalKnottingCost.toLocaleString();
+      document.getElementById('regularKnottingCostDisplay').textContent = res.knotting.regularKnottingCost.toLocaleString();
+      document.getElementById('fullPartKnottingCostDisplay').textContent = res.knotting.fullPartKnottingCost.toLocaleString();
+
+      const hairAndFinSum = res.material.hairMaterialCost + res.material.extraFinishingTotal;
+      document.getElementById('hairAndFinishingCost').textContent = hairAndFinSum.toLocaleString();
+      document.getElementById('grossHairGrams').textContent = res.hair.grossHairGrams.toFixed(1);
+      document.getElementById('hairMaterialCost').textContent = res.material.hairMaterialCost.toLocaleString();
+      document.getElementById('extraFinishingTotalDisplay').textContent = res.material.extraFinishingTotal.toLocaleString();
+
+      const ovPlusProfit = res.pricing.overheadAmount + res.pricing.profitAmount;
+      document.getElementById('overheadAndProfitSum').textContent = `+${ovPlusProfit.toLocaleString()}`;
+      document.getElementById('cardOverheadAmount').textContent = res.pricing.overheadAmount.toLocaleString();
+      document.getElementById('cardProfitAmount').textContent = res.pricing.profitAmount.toLocaleString();
+
+      // 비교표 업데이트
+      document.getElementById('comparisonSubtitle').textContent =
+        `캡 ${res.inputs.width}×${res.inputs.length} inch · 밀도 ${res.inputs.densityPercent}%${res.inputs.lossRatePercent > 0 ? ` · 로스 +${res.inputs.lossRatePercent}%` : ''} 기준`;
+      document.getElementById('tableFormulaBadge').textContent =
+        `관리비 ${res.pricing.overheadRatePercent}% + 이익율 ${res.pricing.profitMarginRatePercent}% 반영`;
+
+      const tbody = document.getElementById('lengthComparisonBody');
+      tbody.innerHTML = res.comparisonRows.map((row) => {
+        const isRowSelected = row.isSelected;
+        const rowClass = isRowSelected
+          ? 'bg-violet-50/90 font-bold text-violet-950'
+          : 'hover:bg-slate-50/80 text-slate-700';
+        const badgeHTML = isRowSelected
+          ? `<span class="ml-1.5 inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-violet-600 text-white">선택됨</span>`
+          : '';
+        const gramText = res.inputs.lossRatePercent > 0
+          ? `${row.grossGrams.toFixed(1)} <span class="text-[11px] text-slate-400 font-normal">(${row.netGrams.toFixed(1)})</span>`
+          : `${row.netGrams.toFixed(1)}`;
+
+        return `
+          <tr class="${rowClass} transition-colors cursor-pointer cmp-row" data-len="${row.lengthInch}">
+            <td class="py-2.5 px-4 whitespace-nowrap">
+              <span>${row.lengthInch} inch</span>
+              ${badgeHTML}
+            </td>
+            <td class="py-2.5 px-3 text-right tabular-nums font-semibold">${gramText} g</td>
+            <td class="py-2.5 px-3 text-right tabular-nums ${isRowSelected ? 'text-amber-700' : 'text-slate-600'}">${row.hairMaterialCost.toLocaleString()}</td>
+            <td class="py-2.5 px-3 text-right tabular-nums font-semibold text-slate-800">${row.totalProductionCost.toLocaleString()}</td>
+            <td class="py-2.5 px-4 text-right tabular-nums font-extrabold ${isRowSelected ? 'text-violet-700' : 'text-slate-900'}">${row.finalSellingPrice.toLocaleString()}</td>
+          </tr>
+        `;
+      }).join('');
+
+      document.querySelectorAll('.cmp-row').forEach((tr) => {
+        tr.addEventListener('click', () => {
+          document.getElementById('hairLength').value = tr.dataset.len;
+          recalculateAndRender();
+        });
+      });
+
+      // 개발자 모달 코드 및 JSON 업데이트
+      document.getElementById('jsSnippetBlock').textContent = buildStandaloneJsCode(currentKgPrices);
+      document.getElementById('jsonSnippetBlock').textContent = JSON.stringify(res, null, 2);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderKgPriceInputs();
+
+      const densitySlider = document.getElementById('densitySlider');
+      const densityNumber = document.getElementById('densityNumber');
+
+      densitySlider.addEventListener('input', (e) => {
+        densityNumber.value = e.target.value;
+        recalculateAndRender();
+      });
+
+      densityNumber.addEventListener('input', (e) => {
+        const val = parseFloat(e.target.value);
+        if (!Number.isNaN(val)) {
+          densitySlider.value = Math.min(160, Math.max(60, val));
+        }
+        recalculateAndRender();
+      });
+
+      const inputIds = [
+        'capWidth', 'capLength', 'capUnitRate', 'knottingMethod',
+        'enableFullPart', 'fullPartWidth', 'fullPartLength', 'doubleKnottingMult',
+        'hairLength', 'lossRate', 'hairProcessingCost', 'finishingCost',
+        'unitBasePrice', 'densitySensitivity', 'hairWeightMode',
+        'overheadRate', 'profitMarginRate', 'pricingFormulaMode'
+      ];
+      inputIds.forEach((id) => {
+        document.getElementById(id).addEventListener('input', recalculateAndRender);
+        document.getElementById(id).addEventListener('change', recalculateAndRender);
+      });
+
+      document.getElementById('btnFullPartAll').addEventListener('click', () => {
+        document.getElementById('enableFullPart').checked = true;
+        document.getElementById('fullPartWidth').value = document.getElementById('capWidth').value;
+        document.getElementById('fullPartLength').value = document.getElementById('capLength').value;
+        recalculateAndRender();
+        showToast('전체 캡 면적이 불파트(더블 낫팅 ×2배)로 설정되었습니다.');
+      });
+
+      document.querySelectorAll('.preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.getElementById('capWidth').value = btn.dataset.w;
+          document.getElementById('capLength').value = btn.dataset.l;
+          recalculateAndRender();
+        });
+      });
+
+      document.querySelectorAll('.cap-preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.getElementById('capUnitRate').value = btn.dataset.capRate;
+          recalculateAndRender();
+        });
+      });
+
+      document.getElementById('btnResetKgPrices').addEventListener('click', () => {
+        currentKgPrices = { ...DEFAULT_KG_PRICES };
+        saveKgPrices(currentKgPrices);
+        renderKgPriceInputs();
+        recalculateAndRender();
+        showToast('인치별 Kg 단가가 기본값으로 초기화되었습니다.');
+      });
+
+      const btnToggleAdvanced = document.getElementById('btnToggleAdvanced');
+      const advancedPanel = document.getElementById('advancedOptionsPanel');
+      const advancedChevron = document.getElementById('advancedChevron');
+
+      btnToggleAdvanced.addEventListener('click', () => {
+        const isHidden = advancedPanel.classList.contains('hidden');
+        if (isHidden) {
+          advancedPanel.classList.remove('hidden');
+          advancedChevron.classList.add('rotate-180');
+        } else {
+          advancedPanel.classList.add('hidden');
+          advancedChevron.classList.remove('rotate-180');
+        }
+      });
+
+      document.getElementById('btnResetAll').addEventListener('click', () => {
+        document.getElementById('capWidth').value = 8;
+        document.getElementById('capLength').value = 10;
+        document.getElementById('capUnitRate').value = 150;
+        document.getElementById('knottingMethod').value = '1.00';
+        document.getElementById('enableFullPart').checked = true;
+        document.getElementById('fullPartWidth').value = 2;
+        document.getElementById('fullPartLength').value = 5;
+        document.getElementById('doubleKnottingMult').value = 0.90;
+        densitySlider.value = 100;
+        densityNumber.value = 100;
+        document.getElementById('hairLength').value = '6';
+        document.getElementById('lossRate').value = 25;
+        document.getElementById('hairProcessingCost').value = 6000;
+        document.getElementById('finishingCost').value = 12000;
+        document.getElementById('unitBasePrice').value = 562.5;
+        document.getElementById('densitySensitivity').value = 0.75;
+        document.getElementById('hairWeightMode').value = '0.92';
+        document.getElementById('overheadRate').value = 30;
+        document.getElementById('profitMarginRate').value = 40;
+        document.getElementById('pricingFormulaMode').value = 'margin_rate';
+        currentKgPrices = { ...DEFAULT_KG_PRICES };
+        saveKgPrices(currentKgPrices);
+        renderKgPriceInputs();
+        recalculateAndRender();
+        showToast('현장 실무 원가 기본값(8×10in · 6in 기준)으로 초기화되었습니다.');
+      });
+
+      document.getElementById('btnCopyEstimateSummary').addEventListener('click', () => {
+        if (!latestResult) return;
+        const r = latestResult;
+        const lossText = r.inputs.lossRatePercent > 0 ? ` (로스 +${r.inputs.lossRatePercent}%: ${r.hair.grossHairGrams}g)` : '';
+        const fpDetailText = r.inputs.enableFullPart && r.knotting.fullPartArea > 0
+          ? ` (일반 ${r.knotting.regularArea}in²: ${r.knotting.regularKnottingCost.toLocaleString()} + 불파트 ${r.inputs.fullPartWidth}×${r.inputs.fullPartLength}in[${r.knotting.fullPartArea}in², ×2배]: ${r.knotting.fullPartKnottingCost.toLocaleString()})`
+          : '';
+        const text = [
+          `[가발 원가 및 최종 판매 제안가 견적 요약]`,
+          `캡 규격: ${r.inputs.width}×${r.inputs.length} inch (${r.cap.areaIndex} in²) | 밀도: ${r.inputs.densityPercent}% | 헤어 길이: ${r.inputs.hairLengthInch} inch`,
+          `1. 캡 제작 비용: ${r.cap.capFabricationCost.toLocaleString()} (${r.cap.capUnitRate.toLocaleString()}/in²)`,
+          `2. 낫팅 공임: ${r.knotting.finalKnottingCost.toLocaleString()}${fpDetailText}`,
+          `3. 원모 자재비: ${r.material.hairMaterialCost.toLocaleString()} (${r.hair.netHairGrams}g${lossText}, Kg단가 ${r.material.pricePerKg.toLocaleString()})`,
+          `4. 전처리·후가공비: ${r.material.extraFinishingTotal.toLocaleString()} (염색·블리칭 ${r.material.hairProcessingCost.toLocaleString()} + 코팅·포장 ${r.material.finishingCost.toLocaleString()})`,
+          `----------------------------------------`,
+          `• 순수 생산 원가 합계: ${r.pricing.totalProductionCost.toLocaleString()}`,
+          `• 표준 관리비 (${r.pricing.overheadRatePercent}%): +${r.pricing.overheadAmount.toLocaleString()}`,
+          `• 목표 이익금 (${r.pricing.profitMarginRatePercent}%): +${r.pricing.profitAmount.toLocaleString()}`,
+          `▶ 최종 판매 제안가: ${r.pricing.finalSellingPrice.toLocaleString()}`
+        ].join('\n');
+        copyTextToClipboard(text, '견적 요약 내역이 복사되었습니다.');
+      });
+
+      const devModal = document.getElementById('devModal');
+      document.getElementById('btnOpenDevModal').addEventListener('click', () => {
+        devModal.classList.remove('hidden');
+      });
+      document.getElementById('btnCloseDevModal').addEventListener('click', () => {
+        devModal.classList.add('hidden');
+      });
+      document.getElementById('btnCloseDevModalFooter').addEventListener('click', () => {
+        devModal.classList.add('hidden');
+      });
+      devModal.addEventListener('click', (e) => {
+        if (e.target === devModal) devModal.classList.add('hidden');
+      });
+
+      document.querySelectorAll('.dev-tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.dev-tab-btn').forEach((b) => {
+            b.classList.remove('bg-white', 'text-blue-600', 'border-t', 'border-x', 'border-slate-200', 'font-bold');
+            b.classList.add('text-slate-600', 'font-semibold');
+          });
+          btn.classList.add('bg-white', 'text-blue-600', 'border-t', 'border-x', 'border-slate-200', 'font-bold');
+          btn.classList.remove('text-slate-600', 'font-semibold');
+
+          const targetId = btn.dataset.tab;
+          document.querySelectorAll('.dev-tab-content').forEach((c) => c.classList.add('hidden'));
+          document.getElementById(targetId).classList.remove('hidden');
+        });
+      });
+
+      document.getElementById('btnCopyJsSnippet').addEventListener('click', () => {
+        copyTextToClipboard(buildStandaloneJsCode(currentKgPrices), '연동용 JavaScript 함수와 현재 단가표가 복사되었습니다.');
+      });
+
+      document.getElementById('btnCopyJsonSnippet').addEventListener('click', () => {
+        const jsonStr = document.getElementById('jsonSnippetBlock').textContent;
+        copyTextToClipboard(jsonStr, '계산 결과 JSON이 복사되었습니다.');
+      });
+
+      recalculateAndRender();
+    });
+  </script>
+</body>
+</html>
