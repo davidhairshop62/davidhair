@@ -5845,6 +5845,358 @@
                         <input type="text" x-model="memberForm.phone" placeholder="+61 412 345 678" class="w-full bg-brand-darkBg border border-brand-border rounded-lg px-3 py-2 text-white font-mono outline-none focus:border-brand-teal">
                     </div>
                     <div>
+                        <label class="block font-bold text-slate-300 mb-1">
+                            <span x-text="memberModalMode === 'edit' ? 'Change Password (Leave blank to keep)' : 'Password *'"></span>
+                        </label>
+                        <input type="password" x-model="memberForm.password" :required="memberModalMode === 'add'" placeholder="••••••••" class="w-full bg-brand-darkBg border border-brand-border rounded-lg px-3 py-2 text-white font-mono outline-none focus:border-brand-teal">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-bold text-slate-300 mb-1">Hair System Specification</label>
+                        <select x-model="memberForm.hair_system_type" class="w-full bg-brand-darkBg border border-brand-border rounded-lg px-3 py-2 text-white outline-none focus:border-brand-teal">
+                            <option value="Full Skin System (0.03mm)">Full Skin System (0.03mm)</option>
+                            <option value="Full Swiss Lace">Full Swiss Lace</option>
+                            <option value="Lace Front + PU Perimeter">Lace Front + PU Perimeter</option>
+                            <option value="Silk Top System">Silk Top System</option>
+                            <option value="CNC Premier Virgin Hair">CNC Premier Virgin Hair</option>
+                            <option value="Women Silk Topper">Women Silk Topper</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-300 mb-1">Membership Tier</label>
+                        <select x-model="memberForm.tier" class="w-full bg-brand-darkBg border border-brand-border rounded-lg px-3 py-2 text-white outline-none focus:border-brand-teal font-semibold">
+                            <option value="Bronze">Bronze Tier ($0 - $499)</option>
+                            <option value="Silver">Silver Tier ($500 - $1,499)</option>
+                            <option value="Gold">Gold Tier ($1,500 - $2,999)</option>
+                            <option value="VIP Partner">VIP Partner Tier ($3,000+)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-3">
+                    <div>
+                        <label class="block font-bold text-slate-300 mb-1">Total Spent ($ AUD)</label>
+                        <input type="number" step="0.01" min="0" x-model="memberForm.total_spent" class="w-full bg-brand-darkBg border border-brand-border rounded-lg px-3 py-2 text-white font-mono outline-none focus:border-brand-teal">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-300 mb-1">Salon Visits</label>
+                        <input type="number" min="0" x-model="memberForm.visit_count" class="w-full bg-brand-darkBg border border-brand-border rounded-lg px-3 py-2 text-white font-mono outline-none focus:border-brand-teal">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-300 mb-1">Loyalty Points</label>
+                        <input type="number" min="0" x-model="memberForm.points" class="w-full bg-brand-darkBg border border-brand-border rounded-lg px-3 py-2 text-white font-mono outline-none focus:border-brand-teal">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-bold text-slate-300 mb-1">Account Status</label>
+                        <select x-model="memberForm.status" class="w-full bg-brand-darkBg border border-brand-border rounded-lg px-3 py-2 text-white outline-none focus:border-brand-teal">
+                            <option value="Active">🟢 Active</option>
+                            <option value="Inactive">⚪ Inactive</option>
+                            <option value="Suspended">🔴 Suspended</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-300 mb-1">Referred By (Referral Code)</label>
+                        <input type="text" x-model="memberForm.referred_by" placeholder="e.g. DH-REF-ABC1" class="w-full bg-brand-darkBg border border-brand-border rounded-lg px-3 py-2 text-white font-mono outline-none focus:border-brand-teal">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block font-bold text-slate-300 mb-1">Consultation / Fitting Notes</label>
+                    <textarea x-model="memberForm.notes" rows="2" placeholder="Custom base measurements, haircut preferences, skin sensitivity notes..." class="w-full bg-brand-darkBg border border-brand-border rounded-lg px-3 py-2 text-white outline-none focus:border-brand-teal leading-relaxed"></textarea>
+                </div>
+
+                <div class="flex justify-end gap-2 pt-2 border-t border-brand-border">
+                    <button type="button" @click="isMemberModalOpen = false" class="px-4 py-2 bg-brand-inner border border-brand-border rounded-lg text-slate-300 hover:text-white font-semibold">Cancel</button>
+                    <button type="submit" class="px-5 py-2 teal-gradient rounded-lg text-white font-bold shadow-md">
+                        <span x-text="memberModalMode === 'edit' ? 'Save Changes' : 'Create Member'"></span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- RECORD CLIENT ACTIVITY MODAL (PURCHASE / SERVICE / POINTS) -->
+    <div x-show="isRecordModalOpen" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-brand-darkBg/90 backdrop-blur-sm overflow-y-auto">
+        <div class="bg-brand-cardBg border border-brand-border rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-2xl my-6" @click.away="isRecordModalOpen = false">
+            <div class="flex justify-between items-center border-b border-brand-border pb-3">
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 rounded-lg teal-gradient flex items-center justify-center text-white text-sm shadow">
+                        <i class="fa-solid fa-plus-minus"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-heading font-bold text-white text-base">Record Activity &amp; Performance</h3>
+                        <p class="text-[11px] text-slate-400" x-text="selectedMemberForRecord ? selectedMemberForRecord.full_name + ' (' + selectedMemberForRecord.member_code + ')' : ''"></p>
+                    </div>
+                </div>
+                <button type="button" @click="isRecordModalOpen = false" class="text-slate-400 hover:text-white p-1">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <form @submit.prevent="submitMemberRecord()" class="space-y-4 text-xs">
+                <div>
+                    <label class="block font-bold text-slate-300 mb-1">Activity / Transaction Type *</label>
+                    <select x-model="recordForm.type" class="w-full bg-brand-darkBg border border-brand-border rounded-lg px-3 py-2 text-white outline-none focus:border-brand-teal">
+                        <option value="purchase">🛍️ Toupee / Product Purchase (Increases Spent &amp; Tiers)</option>
+                        <option value="service">✂️ Salon Fitting &amp; Maintenance Service (Increases Visits)</option>
+                        <option value="points_add">🎁 Loyalty Bonus Points Award</option>
+                        <option value="points_redeem">🏷️ Points Redemption (Discount applied)</option>
+                        <option value="referral">🤝 Referral Performance Reward (+Points)</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block font-bold text-slate-300 mb-1">Description / Service Title *</label>
+                    <input type="text" x-model="recordForm.title" required placeholder="e.g. Full Skin System #0.03mm or Re-bond Service" class="w-full bg-brand-darkBg border border-brand-border rounded-lg px-3 py-2 text-white outline-none focus:border-brand-teal">
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-bold text-slate-300 mb-1">Amount ($ AUD)</label>
+                        <input type="number" step="0.01" min="0" x-model="recordForm.amount" class="w-full bg-brand-darkBg border border-brand-border rounded-lg px-3 py-2 text-white font-mono outline-none focus:border-brand-teal">
+                        <p class="text-[10px] text-slate-400 mt-1">Added to member's total spending</p>
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-300 mb-1">Points Delta (+ or -)</label>
+                        <input type="number" step="1" x-model="recordForm.points_delta" class="w-full bg-brand-darkBg border border-brand-border rounded-lg px-3 py-2 text-white font-mono outline-none focus:border-brand-teal">
+                        <p class="text-[10px] text-slate-400 mt-1">e.g. +100 for earn, -200 for redeem</p>
+                    </div>
+                </div>
+
+                <div class="p-3 rounded-lg bg-brand-inner/80 border border-brand-border text-[11px] text-slate-300 space-y-1">
+                    <div class="font-bold text-brand-tealLight flex items-center gap-1.5">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                        <span>Automatic Tier Progression</span>
+                    </div>
+                    <p class="text-slate-400">
+                        When total spending reaches thresholds, the membership tier automatically promotes:
+                        Silver ($500+), Gold ($1,500+), VIP Partner ($3,000+).
+                    </p>
+                </div>
+
+                <div class="flex justify-end gap-2 pt-2 border-t border-brand-border">
+                    <button type="button" @click="isRecordModalOpen = false" class="px-4 py-2 bg-brand-inner border border-brand-border rounded-lg text-slate-300 hover:text-white font-semibold">Cancel</button>
+                    <button type="submit" class="px-5 py-2 teal-gradient rounded-lg text-white font-bold shadow-md">Record Activity</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- PERFORMANCE HISTORY MODAL -->
+    <div x-show="isHistoryModalOpen" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-brand-darkBg/90 backdrop-blur-sm overflow-y-auto">
+        <div class="bg-brand-cardBg border border-brand-border rounded-2xl max-w-2xl w-full p-6 space-y-4 shadow-2xl my-6" @click.away="closeHistoryModal()">
+            <div class="flex justify-between items-center border-b border-brand-border pb-3">
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 rounded-lg bg-sky-600 flex items-center justify-center text-white text-sm shadow">
+                        <i class="fa-solid fa-clock-rotate-left"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-heading font-bold text-white text-base">Client Performance &amp; Activity Log</h3>
+                        <p class="text-[11px] text-slate-400" x-text="selectedMemberHistory ? selectedMemberHistory.full_name + ' (' + selectedMemberHistory.member_code + ')' : ''"></p>
+                    </div>
+                </div>
+                <button type="button" @click="closeHistoryModal()" class="text-slate-400 hover:text-white p-1">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <template x-if="selectedMemberHistory">
+                <div class="space-y-4">
+                    <div class="grid grid-cols-3 gap-3 bg-brand-inner p-3 rounded-xl border border-brand-border text-center text-xs">
+                        <div>
+                            <span class="text-[10px] text-slate-400 uppercase tracking-wider block">Current Tier</span>
+                            <span class="font-bold text-amber-300 mt-0.5 block" x-text="selectedMemberHistory.tier"></span>
+                        </div>
+                        <div>
+                            <span class="text-[10px] text-slate-400 uppercase tracking-wider block">Total Spent</span>
+                            <span class="font-bold text-brand-tealLight font-mono mt-0.5 block">$<span x-text="Number(selectedMemberHistory.total_spent || 0).toLocaleString('en-AU', { minimumFractionDigits: 2, maximumFractionDigits: 2 })"></span></span>
+                        </div>
+                        <div>
+                            <span class="text-[10px] text-slate-400 uppercase tracking-wider block">Points Balance</span>
+                            <span class="font-bold text-sky-300 font-mono mt-0.5 block" x-text="Number(selectedMemberHistory.points || 0).toLocaleString() + ' Pts'"></span>
+                        </div>
+                    </div>
+
+                    <div class="border border-brand-border rounded-xl overflow-hidden max-h-72 overflow-y-auto">
+                        <table class="w-full text-left text-xs">
+                            <thead class="bg-brand-inner/90 text-brand-textMuted uppercase tracking-wider text-[10px] border-b border-brand-border sticky top-0">
+                                <tr>
+                                    <th class="py-2.5 px-3">Date</th>
+                                    <th class="py-2.5 px-3">Type</th>
+                                    <th class="py-2.5 px-3">Title / Description</th>
+                                    <th class="py-2.5 px-3 text-right">Amount</th>
+                                    <th class="py-2.5 px-3 text-right">Points</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-brand-border/60">
+                                <template x-if="memberRecordsList.length === 0">
+                                    <tr>
+                                        <td colspan="5" class="text-center py-8 text-slate-400">
+                                            <span>No activity records recorded yet.</span>
+                                        </td>
+                                    </tr>
+                                </template>
+                                <template x-for="r in memberRecordsList" :key="r.id">
+                                    <tr class="hover:bg-brand-inner/30">
+                                        <td class="py-2.5 px-3 font-mono text-[10px] text-slate-400" x-text="r.created_at ? r.created_at.substring(0, 16) : '-'"></td>
+                                        <td class="py-2.5 px-3">
+                                            <span class="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded"
+                                                  :class="{
+                                                      'bg-emerald-950 text-emerald-300 border border-emerald-800': r.type === 'purchase',
+                                                      'bg-purple-950 text-purple-300 border border-purple-800': r.type === 'service',
+                                                      'bg-sky-950 text-sky-300 border border-sky-800': r.type === 'points_add',
+                                                      'bg-rose-950 text-rose-300 border border-rose-800': r.type === 'points_redeem',
+                                                      'bg-amber-950 text-amber-300 border border-amber-800': r.type === 'referral'
+                                                  }" x-text="r.type"></span>
+                                        </td>
+                                        <td class="py-2.5 px-3 text-slate-200" x-text="r.title"></td>
+                                        <td class="py-2.5 px-3 text-right font-mono font-bold" :class="Number(r.amount) > 0 ? 'text-brand-tealLight' : 'text-slate-400'" x-text="Number(r.amount) > 0 ? '$' + Number(r.amount).toFixed(2) : '-'"></td>
+                                        <td class="py-2.5 px-3 text-right font-mono font-bold" :class="Number(r.points_delta) >= 0 ? 'text-emerald-400' : 'text-rose-400'" x-text="(Number(r.points_delta) >= 0 ? '+' : '') + Number(r.points_delta)"></td>
+                                    </tr>
+                                </template>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </template>
+
+            <div class="flex justify-end pt-2 border-t border-brand-border">
+                <button type="button" @click="closeHistoryModal()" class="px-4 py-2 bg-brand-inner border border-brand-border rounded-lg text-slate-300 hover:text-white font-semibold text-xs">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- INVOICE CREATE / EDIT MODAL -->
+    <div x-show="isInvoiceModalOpen" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-brand-darkBg/90 backdrop-blur-sm overflow-y-auto">
+        <div class="bg-brand-cardBg border border-brand-border rounded-2xl max-w-4xl w-full p-5 sm:p-7 space-y-5 shadow-2xl my-6 max-h-[92vh] overflow-y-auto">
+            <!-- Modal Header -->
+            <div class="flex justify-between items-center border-b border-brand-border pb-3.5">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl teal-gradient flex items-center justify-center text-white text-base shadow">
+                        <i class="fa-solid fa-file-invoice-dollar"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-heading font-bold text-white text-lg tracking-tight" x-text="invoiceModalMode === 'edit' ? 'Edit Tax Invoice / Receipt' : 'Create Tax Invoice / Receipt'"></h3>
+                        <span class="text-[11px] text-brand-textMuted">Issue professional tax invoice &amp; receipt with live calculations</span>
+                    </div>
+                </div>
+                <button type="button" @click="isInvoiceModalOpen = false" class="text-slate-400 hover:text-white p-1.5 transition-colors">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <!-- Modal Body Form -->
+            <form @submit.prevent="saveInvoice()" class="space-y-5 text-xs">
+                <!-- Row 1: Invoice Meta -->
+                <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 bg-brand-inner/70 p-3.5 rounded-xl border border-brand-border/80">
+                    <div>
+                        <label class="block font-bold text-slate-300 mb-1">Invoice / Receipt #</label>
+                        <div class="relative">
+                            <input type="text" x-model="invoiceForm.invoice_number" required
+                                class="w-full bg-brand-darkBg border border-brand-border rounded-lg px-3 py-2 text-white font-mono text-xs outline-none focus:border-brand-teal">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-300 mb-1">Document Type</label>
+                        <select x-model="invoiceForm.invoice_type" class="w-full bg-brand-darkBg border border-brand-border rounded-lg px-3 py-2 text-white text-xs outline-none focus:border-brand-teal">
+                            <option value="Tax Invoice">Tax Invoice</option>
+                            <option value="Invoice">Invoice</option>
+                            <option value="Receipt">Receipt (Payment Received)</option>
+                            <option value="Quote">Quote / Estimate</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-300 mb-1">Issue Date</label>
+                        <input type="date" x-model="invoiceForm.invoice_date" required
+                            class="w-full bg-brand-darkBg border border-brand-border rounded-lg px-3 py-2 text-white font-mono text-xs outline-none focus:border-brand-teal">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-300 mb-1">Due Date (Optional)</label>
+                        <input type="date" x-model="invoiceForm.due_date"
+                            class="w-full bg-brand-darkBg border border-brand-border rounded-lg px-3 py-2 text-white font-mono text-xs outline-none focus:border-brand-teal">
+                    </div>
+                </div>
+
+                <!-- Row 2: Customer Information -->
+                <div class="bg-brand-inner/70 p-3.5 rounded-xl border border-brand-border/80 space-y-3">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-brand-border/60 pb-2">
+                        <span class="font-bold text-brand-tealLight uppercase tracking-wider text-[11px] flex items-center gap-1.5">
+                            <i class="fa-solid fa-user-tag"></i> Customer Information
+                        </span>
+                        <!-- Quick Member Select Dropdown -->
+                        <div class="flex items-center gap-2">
+                            <span class="text-slate-400 text-[11px]">Quick Member:</span>
+                            <select @change="onSelectMemberDropdown($event.target.value)" class="bg-brand-darkBg border border-brand-border rounded-lg px-2.5 py-1 text-slate-200 text-xs outline-none focus:border-brand-teal">
+                                <option value="">-- Select Member / VIP --</option>
+                                <template x-for="m in members" :key="m.id">
+                                    <option :value="m.id" x-text="m.full_name + ' (' + (m.phone || m.email) + ')'"></option>
+                                </template>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                            <label class="block font-semibold text-slate-300 mb-1">Customer Name <span class="text-rose-400">*</span></label>
+                            <input type="text" x-model="invoiceForm.customer_name" required placeholder="e.g. John Smith"
+                                class="w-full bg-brand-darkBg border border-brand-border rounded-lg px-3 py-2 text-white text-xs outline-none focus:border-brand-teal">
+                        </div>
+                        <div>
+                            <label class="block font-semibold text-slate-300 mb-1">Mobile / Phone</label>
+                            <input type="text" x-model="invoiceForm.customer_phone" placeholder="e.g. 0433 484 882"
+                                class="w-full bg-brand-darkBg border border-brand-border rounded-lg px-3 py-2 text-white font-mono text-xs outline-none focus:border-brand-teal">
+                        </div>
+                        <div>
+                            <label class="block font-semibold text-slate-300 mb-1">Email (Optional)</label>
+                            <input type="email" x-model="invoiceForm.customer_email" placeholder="customer@example.com"
+                                class="w-full bg-brand-darkBg border border-brand-border rounded-lg px-3 py-2 text-white text-xs outline-none focus:border-brand-teal">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+                        <div>
+                            <label class="block font-semibold text-slate-300 mb-1">Payment Method</label>
+                            <select x-model="invoiceForm.payment_method" 
+                                @change="if (invoiceForm.payment_method === 'Cash' && invoiceForm.invoice_type === 'Tax Invoice') { invoiceForm.invoice_type = 'Invoice'; } else if (invoiceForm.payment_method !== 'Cash' && invoiceForm.invoice_type === 'Invoice') { invoiceForm.invoice_type = 'Tax Invoice'; }"
+                                class="w-full bg-brand-darkBg border border-brand-border rounded-lg px-3 py-2 text-white text-xs outline-none focus:border-brand-teal">
+                                <option value="Card / EFTPOS">Card / EFTPOS</option>
+                                <option value="Cash">Cash</option>
+                                <option value="Bank Transfer">Bank Transfer (EFT)</option>
+                                <option value="Afterpay">Afterpay / Zip</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block font-semibold text-slate-300 mb-1">Payment Status</label>
+                            <select x-model="invoiceForm.status" class="w-full bg-brand-darkBg border border-brand-border rounded-lg px-3 py-2 text-white text-xs outline-none focus:border-brand-teal font-semibold">
+                                <option value="Paid">Paid (Full)</option>
+                                <option value="Unpaid / Due">Unpaid / Due</option>
+                                <option value="Partial">Partial Payment</option>
+                                <option value="Quote">Quote / Draft</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block font-semibold text-slate-300 mb-1">Address / Note (Optional)</label>
+                            <input type="text" x-model="invoiceForm.customer_address" placeholder="e.g. Springvale VIC"
+                                class="w-full bg-brand-darkBg border border-brand-border rounded-lg px-3 py-2 text-white text-xs outline-none focus:border-brand-teal">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Row 3: Multi-Item Entry Section -->
+                <div class="bg-brand-inner/70 p-3.5 rounded-xl border border-brand-border/80 space-y-3">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-brand-border/60 pb-2.5">
+                        <span class="font-bold text-brand-tealLight uppercase tracking-wider text-[11px] flex items-center gap-1.5">
+                            <i class="fa-solid fa-list-check"></i> Products &amp; Services Line Items
+                        </span>
+
+                        <!-- Quick Presets -->
+                        <div class="flex flex-wrap items-center gap-2">
                         <div class="flex justify-between items-center pt-2 border-t border-brand-border text-white">
                             <span class="font-heading font-bold text-sm sm:text-base">Grand Total:</span>
                             <div class="text-right">
